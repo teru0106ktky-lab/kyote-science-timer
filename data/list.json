@@ -1,6 +1,46 @@
 {
-  "updated_at": "2026-12-05 16:23 JST",
+  "updated_at": "2026-12-05 17:49 JST",
   "master": [
+    {
+      "file": "m_acid.json",
+      "prefix": "m_acid",
+      "count": 22,
+      "units": [
+        "酸と塩基"
+      ]
+    },
+    {
+      "file": "m_acidb.json",
+      "prefix": "m_acidb",
+      "count": 9,
+      "units": [
+        "酸と塩基"
+      ]
+    },
+    {
+      "file": "m_mol.json",
+      "prefix": "m_mol",
+      "count": 24,
+      "units": [
+        "物質の変化とmol"
+      ]
+    },
+    {
+      "file": "m_redox.json",
+      "prefix": "m_redox",
+      "count": 24,
+      "units": [
+        "酸化還元と電池"
+      ]
+    },
+    {
+      "file": "m_redoxb.json",
+      "prefix": "m_redoxb",
+      "count": 9,
+      "units": [
+        "酸化還元と電池"
+      ]
+    },
     {
       "file": "m_starter.json",
       "prefix": "m_starter",
@@ -11,9 +51,49 @@
         "酸と塩基",
         "酸化還元と電池"
       ]
+    },
+    {
+      "file": "m_struct.json",
+      "prefix": "m_struct",
+      "count": 28,
+      "units": [
+        "物質の構成"
+      ]
+    },
+    {
+      "file": "m_structb.json",
+      "prefix": "m_structb",
+      "count": 11,
+      "units": [
+        "物質の構成"
+      ]
     }
   ],
   "drill": [
+    {
+      "file": "d_acid.json",
+      "prefix": "d_acid",
+      "count": 16,
+      "units": [
+        "酸と塩基"
+      ]
+    },
+    {
+      "file": "d_mol.json",
+      "prefix": "d_mol",
+      "count": 16,
+      "units": [
+        "物質の変化とmol"
+      ]
+    },
+    {
+      "file": "d_redox.json",
+      "prefix": "d_redox",
+      "count": 17,
+      "units": [
+        "酸化還元と電池"
+      ]
+    },
     {
       "file": "d_starter.json",
       "prefix": "d_starter",
@@ -24,9 +104,25 @@
         "酸と塩基",
         "酸化還元と電池"
       ]
+    },
+    {
+      "file": "d_struct.json",
+      "prefix": "d_struct",
+      "count": 17,
+      "units": [
+        "物質の構成"
+      ]
     }
   ],
   "exam": [
+    {
+      "file": "e_2027_yosou1.json",
+      "prefix": "e_2027_yosou1",
+      "title": "2027年度 共通テスト予想模試 第1回 化学基礎",
+      "time_limit_min": 30,
+      "total_points": 50,
+      "question_count": 16
+    },
     {
       "file": "e_2026_honshi.json",
       "prefix": "e_2026_honshi",
@@ -34,6 +130,46 @@
       "time_limit_min": 30,
       "total_points": 50,
       "question_count": 16
+    },
+    {
+      "file": "e_2025_honshi.json",
+      "prefix": "e_2025_honshi",
+      "title": "2025年度 共通テスト本試 化学基礎",
+      "time_limit_min": 30,
+      "total_points": 50,
+      "question_count": 16
+    },
+    {
+      "file": "e_2024_honshi.json",
+      "prefix": "e_2024_honshi",
+      "title": "2024年度 共通テスト本試 化学基礎",
+      "time_limit_min": 30,
+      "total_points": 50,
+      "question_count": 17
+    },
+    {
+      "file": "e_2023_honshi.json",
+      "prefix": "e_2023_honshi",
+      "title": "2023年度 共通テスト本試 化学基礎",
+      "time_limit_min": 30,
+      "total_points": 50,
+      "question_count": 16
+    },
+    {
+      "file": "e_2022_honshi.json",
+      "prefix": "e_2022_honshi",
+      "title": "2022年度 共通テスト本試 化学基礎",
+      "time_limit_min": 30,
+      "total_points": 50,
+      "question_count": 15
+    },
+    {
+      "file": "e_2021_honshi.json",
+      "prefix": "e_2021_honshi",
+      "title": "2021年度 共通テスト本試 化学基礎",
+      "time_limit_min": 30,
+      "total_points": 50,
+      "question_count": 15
     }
   ]
 }
