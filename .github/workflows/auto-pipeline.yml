@@ -1,0 +1,170 @@
+name: ChemCore Lab Auto Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'data/**/*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate-rename-index:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate JSON, Auto-Rename by ID Prefix, and Rebuild data/list.json
+        run: |
+          python3 - << 'EOF'
+          import json, re, sys
+          from pathlib import Path
+          from datetime import datetime, timezone, timedelta
+
+          data_dir = Path("data")
+          data_dir.mkdir(exist_ok=True)
+          json_files = sorted([p for p in data_dir.glob("*.json") if p.name != "list.json"])
+
+          seen_ids = set()
+          renames = []
+          entries = {"master": [], "drill": [], "exam": []}
+          errors = []
+
+          for path in json_files:
+              try:
+                  raw = json.loads(path.read_text(encoding="utf-8"))
+              except Exception as e:
+                  errors.append(f"{path.name}: Invalid JSON ({e})")
+                  continue
+
+              if not isinstance(raw, list) or len(raw) == 0:
+                  errors.append(f"{path.name}: Root must be a non-empty JSON array [ ... ]")
+                  continue
+
+              first_id = str(raw[0].get("id", "")).strip()
+              m = re.match(r"^([a-zA-Z0-9_-]+)_[0-9]{2,4}$", first_id)
+              if not m:
+                  errors.append(f"{path.name}: First item id '{first_id}' must match '{{prefix}}_{{3-digit}}'")
+                  continue
+
+              prefix = m.group(1)
+              if prefix.lower() == "list":
+                  errors.append(f"{path.name}: Prefix 'list' is forbidden")
+                  continue
+
+              for idx, item in enumerate(raw):
+                  item_id = str(item.get("id", "")).strip()
+                  if not item_id:
+                      errors.append(f"{path.name}[{idx}]: Missing id")
+                  elif item_id in seen_ids:
+                      errors.append(f"{path.name}[{idx}]: Duplicate id '{item_id}'")
+                  else:
+                      seen_ids.add(item_id)
+
+                  # Type-specific checks
+                  if prefix.startswith("d_"):
+                      if not isinstance(item.get("answer_index"), int):
+                          errors.append(f"{path.name}[{idx}] ({item_id}): answer_index must be int")
+                  elif prefix.startswith("e_"):
+                      total_q = 0
+                      for sec in item.get("sections", []):
+                          for q in sec.get("questions", []):
+                              total_q += 1
+                              if not isinstance(q.get("answer_index"), int):
+                                  errors.append(f"{path.name} ({item_id}) mark {q.get('mark_no')}: answer_index must be int")
+                      if total_q == 0:
+                          errors.append(f"{path.name} ({item_id}): Exam has 0 questions")
+
+              target_path = data_dir / f"{prefix}.json"
+              if path.name != target_path.name:
+                  if target_path.exists():
+                      errors.append(f"Rename collision: {path.name} -> {target_path.name} already exists")
+                  else:
+                      renames.append((path, target_path))
+
+              # Categorize
+              final_name = target_path.name
+              if prefix.startswith("m_"):
+                  unit_names = sorted(list({str(x.get("unit", "")) for x in raw if x.get("unit")}))
+                  entries["master"].append({
+                      "file": final_name,
+                      "prefix": prefix,
+                      "count": len(raw),
+                      "units": unit_names
+                  })
+              elif prefix.startswith("d_"):
+                  unit_names = sorted(list({str(x.get("unit", "")) for x in raw if x.get("unit")}))
+                  entries["drill"].append({
+                      "file": final_name,
+                      "prefix": prefix,
+                      "count": len(raw),
+                      "units": unit_names
+                  })
+              elif prefix.startswith("e_"):
+                  ex = raw[0]
+                  q_count = sum(len(s.get("questions", [])) for s in ex.get("sections", []))
+                  entries["exam"].append({
+                      "file": final_name,
+                      "prefix": prefix,
+                      "title": ex.get("title", prefix),
+                      "time_limit_min": ex.get("time_limit_min", 30),
+                      "total_points": ex.get("total_points", 50),
+                      "question_count": q_count
+                  })
+              else:
+                  # Fallback: detect by keys
+                  if "sections" in raw[0]:
+                      ex = raw[0]
+                      entries["exam"].append({
+                          "file": final_name, "prefix": prefix,
+                          "title": ex.get("title", prefix),
+                          "time_limit_min": ex.get("time_limit_min", 30),
+                          "total_points": ex.get("total_points", 50),
+                          "question_count": sum(len(s.get("questions", [])) for s in ex.get("sections", []))
+                      })
+                  elif "choices" in raw[0]:
+                      entries["drill"].append({"file": final_name, "prefix": prefix, "count": len(raw), "units": []})
+                  else:
+                      entries["master"].append({"file": final_name, "prefix": prefix, "count": len(raw), "units": []})
+
+          if errors:
+              print("❌ Validation failed:")
+              for e in errors:
+                  print("  -", e)
+              sys.exit(1)
+
+          for src, dst in renames:
+              print(f"Renaming {src.name} -> {dst.name}")
+              src.rename(dst)
+
+          jst = timezone(timedelta(hours=9))
+          manifest_list = {
+              "updated_at": datetime.now(jst).strftime("%Y-%m-%d %H:%M JST"),
+              "master": sorted(entries["master"], key=lambda x: x["file"]),
+              "drill": sorted(entries["drill"], key=lambda x: x["file"]),
+              "exam": sorted(entries["exam"], key=lambda x: x["file"], reverse=True)
+          }
+          (data_dir / "list.json").write_text(json.dumps(manifest_list, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print("✅ Validation passed & data/list.json rebuilt successfully!")
+          EOF
+
+      - name: Commit and Push Changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): auto-validate, rename & update list.json [skip ci]"
+            git push
+          else
+            echo "No changes to commit."
+          fi
