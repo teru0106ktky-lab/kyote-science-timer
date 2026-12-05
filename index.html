@@ -451,6 +451,58 @@ sub, sup { font-size: 0.72em; line-height: 0; }
   background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(16,185,129,0.2));
   border-color: var(--cyan); color: #fff;
 }
+
+/* v1.2 Card Hint & Reverse Mode */
+.hint-toggle-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 12px;
+  padding: 7px 13px; border-radius: 10px;
+  border: 1px dashed rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.10);
+  color: #fde68a; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; transition: all 0.15s;
+}
+.hint-toggle-btn:hover { background: rgba(245, 158, 11, 0.20); border-color: var(--amber); }
+.hint-reveal-box {
+  margin-top: 10px; padding: 9px 12px; border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border-left: 3px solid var(--amber);
+  color: #fef3c7; font-size: 0.88rem; line-height: 1.5;
+}
+.reverse-prompt {
+  font-size: 1.06rem; line-height: 1.72; font-weight: 600;
+  color: #f1f5f9; margin: 14px 0 8px;
+  background: rgba(0, 229, 255, 0.06);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  border-radius: 13px; padding: 14px;
+}
+.blank-pill {
+  display: inline-block; padding: 0 8px; margin: 0 2px;
+  border-radius: 6px; background: rgba(0, 229, 255, 0.22);
+  border: 1px solid var(--cyan); color: var(--cyan);
+  font-weight: 800; font-size: 0.9em;
+}
+.mode-switch-bar {
+  display: flex; gap: 6px; margin-bottom: 10px;
+}
+.mode-pill {
+  flex: 1; padding: 8px 10px; border-radius: 11px;
+  border: 1px solid var(--border); background: rgba(13, 21, 38, 0.78);
+  color: var(--text-dim); font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; text-align: center; transition: all 0.15s;
+}
+.mode-pill.active {
+  background: linear-gradient(135deg, rgba(0,229,255,0.22), rgba(16,185,129,0.22));
+  border-color: var(--cyan); color: #fff; box-shadow: var(--glow-cyan);
+}
+.answer-banner {
+  margin: 10px 0 6px; padding: 12px 14px; border-radius: 13px;
+  background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(0,229,255,0.14));
+  border: 1px solid rgba(16, 185, 129, 0.55);
+}
+.answer-banner .lbl { font-size: 0.72rem; font-weight: 800; color: #6ee7b7; letter-spacing: 0.05em; }
+.answer-banner .val { font-size: 1.32rem; font-weight: 800; color: #fff; margin-top: 2px; }
+
 .empty-state {
   text-align: center; padding: 36px 16px; color: var(--text-dim);
 }
@@ -545,6 +597,8 @@ let STATE = {
   // Cards
   cardUnit: 'すべて',
   cardLevel: 'すべて', // すべて | 基礎 | 満点 | 苦手
+  cardMode: 'term',    // 'term' (用語→解説) | 'reverse' (説明→用語)
+  cardHintShown: false,
   cardIdx: 0,
   cardFlipped: false,
   cardHistory: [],
@@ -840,7 +894,356 @@ function renderPresetSVG(type, reveal = false) {
       <div class="svg-caption">純物質（水）の加熱曲線</div>
     </div>`;
   }
+  if (type === 'flame_test') {
+    const flames = [
+      ['Li','赤','#ef4444'], ['Na','黄','#facc15'], ['K','赤紫','#c084fc'],
+      ['Cu','青緑','#2dd4bf'], ['Ca','橙赤','#fb923c'], ['Sr','紅','#f43f5e'], ['Ba','黄緑','#a3e635']
+    ];
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 155" xmlns="http://www.w3.org/2000/svg">
+        <text x="230" y="18" fill="#bae6fd" font-size="11.5" font-weight="800" text-anchor="middle">リアカーなきK村、動力(Cu)借り(Ca)ようとする(Sr)もくれない馬力(Ba)</text>
+        ${flames.map(([sym, colName, hex], i) => {
+          const x = 38 + i * 64;
+          return `
+            <g transform="translate(${x},36)">
+              <path d="M0,74 C-18,52 -16,24 0,0 C16,24 18,52 0,74 Z" fill="${hex}" opacity="0.88"/>
+              <path d="M0,70 C-8,54 -7,36 0,22 C7,36 8,54 0,70 Z" fill="#fff" opacity="0.5"/>
+              <rect x="-14" y="76" width="28" height="22" rx="6" fill="rgba(15,23,42,0.9)" stroke="${hex}" stroke-width="1.6"/>
+              <text x="0" y="91" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">${sym}</text>
+              <text x="0" y="112" fill="${hex}" font-size="10.5" font-weight="700" text-anchor="middle">${colName}</text>
+            </g>`;
+        }).join('')}
+      </svg>
+      <div class="svg-caption">🔥 炎色反応カラーチャート（共テ超頻出7元素）</div>
+    </div>`;
+  }
+  if (type === 'crystals_4') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 198" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="8" width="448" height="28" rx="6" fill="rgba(0,229,255,0.14)"/>
+        <text x="64" y="26" fill="#00e5ff" font-size="10.5" font-weight="800" text-anchor="middle">結晶の種類</text>
+        <text x="165" y="26" fill="#00e5ff" font-size="10.5" font-weight="800" text-anchor="middle">構成粒子・力</text>
+        <text x="260" y="26" fill="#00e5ff" font-size="10.5" font-weight="800" text-anchor="middle">融点・硬さ</text>
+        <text x="348" y="26" fill="#00e5ff" font-size="10.5" font-weight="800" text-anchor="middle">電気伝導</text>
+        <text x="418" y="26" fill="#00e5ff" font-size="10.5" font-weight="800" text-anchor="middle">代表例</text>
+        ${[
+          ['イオン結晶','陽・陰イオン(静電気)','高／硬いがもろい','固× 液・水○','NaCl, BaSO4','#38bdf8'],
+          ['金属結晶','陽イオン＋自由電子','高〜中／展性・延性','固○ 液○','Fe, Cu, Al','#34d399'],
+          ['共有結合結晶','原子(共有結合網目)','極めて高／超硬','×(例外:黒鉛○)','C, Si, SiO2','#c084fc'],
+          ['分子結晶','分子(分子間力)','低／柔・昇華性','×','CO2, 氷, I2','#fbbf24']
+        ].map((r, i) => {
+          const y = 44 + i * 37;
+          return `
+            <rect x="6" y="${y}" width="448" height="32" rx="6" fill="rgba(15,23,42,0.75)" stroke="${r[5]}" stroke-opacity="0.35"/>
+            <text x="64" y="${y+20}" fill="${r[5]}" font-size="10.5" font-weight="800" text-anchor="middle">${r[0]}</text>
+            <text x="165" y="${y+20}" fill="#e2e8f0" font-size="9.5" text-anchor="middle">${r[1]}</text>
+            <text x="260" y="${y+20}" fill="#cbd5e1" font-size="9.5" text-anchor="middle">${r[2]}</text>
+            <text x="348" y="${y+20}" fill="#fde68a" font-size="9.5" font-weight="700" text-anchor="middle">${r[3]}</text>
+            <text x="418" y="${y+20}" fill="#bae6fd" font-size="9.5" text-anchor="middle">${r[4]}</text>`;
+        }).join('')}
+      </svg>
+      <div class="svg-caption">💎 4大結晶の性質＆電気伝導性マトリクス</div>
+    </div>`;
+  }
+  if (type === 'isotopes_allotropes') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 165" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left: Isotopes -->
+        <rect x="8" y="8" width="216" height="148" rx="10" fill="rgba(0,229,255,0.06)" stroke="rgba(0,229,255,0.38)"/>
+        <text x="116" y="28" fill="#00e5ff" font-size="11.5" font-weight="800" text-anchor="middle">同位体（原子レベル）</text>
+        <g transform="translate(52,72)">
+          <circle cx="0" cy="0" r="24" fill="rgba(14,165,233,0.18)" stroke="#38bdf8"/>
+          <text x="0" y="-4" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">¹²C</text>
+          <text x="0" y="10" fill="#bae6fd" font-size="9" text-anchor="middle">陽6 中6</text>
+        </g>
+        <g transform="translate(116,72)">
+          <circle cx="0" cy="0" r="24" fill="rgba(14,165,233,0.18)" stroke="#38bdf8"/>
+          <text x="0" y="-4" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">¹³C</text>
+          <text x="0" y="10" fill="#bae6fd" font-size="9" text-anchor="middle">陽6 中7</text>
+        </g>
+        <g transform="translate(180,72)">
+          <circle cx="0" cy="0" r="24" fill="rgba(244,63,94,0.2)" stroke="#fb7185"/>
+          <text x="0" y="-4" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">¹⁴C</text>
+          <text x="0" y="10" fill="#fecdd3" font-size="9" text-anchor="middle">陽6 中8</text>
+        </g>
+        <text x="116" y="122" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="middle">陽子数同じ・中性子数違い</text>
+        <text x="116" y="140" fill="#34d399" font-size="10" font-weight="700" text-anchor="middle">化学的性質はほぼ同じ！</text>
+        <!-- Right: Allotropes -->
+        <rect x="236" y="8" width="216" height="148" rx="10" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.38)"/>
+        <text x="344" y="28" fill="#34d399" font-size="11.5" font-weight="800" text-anchor="middle">同素体（単体：SCOP）</text>
+        <g transform="translate(292,72)">
+          <circle cx="-12" cy="0" r="12" fill="#0ea5e9"/><circle cx="12" cy="0" r="12" fill="#0ea5e9"/>
+          <text x="0" y="4" fill="#060a13" font-size="10" font-weight="800" text-anchor="middle">O₂</text>
+          <text x="0" y="26" fill="#cbd5e1" font-size="9.5" text-anchor="middle">酸素(無色無臭)</text>
+        </g>
+        <g transform="translate(394,72)">
+          <circle cx="0" cy="-10" r="11" fill="#a855f7"/><circle cx="-14" cy="8" r="11" fill="#a855f7"/><circle cx="14" cy="8" r="11" fill="#a855f7"/>
+          <text x="0" y="28" fill="#d8b4fe" font-size="9.5" text-anchor="middle">O₃ オゾン(有毒)</text>
+        </g>
+        <text x="344" y="122" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="middle">同じ元素の単体で配列が違う</text>
+        <text x="344" y="140" fill="#fbbf24" font-size="10" font-weight="700" text-anchor="middle">化学的性質も大きく異なる！</text>
+      </svg>
+      <div class="svg-caption">⚛️ 同位体（原子） vs 同素体（SCOPの単体）構造図</div>
+    </div>`;
+  }
+  if (type === 'periodic_trend') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 440 175" xmlns="http://www.w3.org/2000/svg">
+        <rect x="64" y="34" width="310" height="112" rx="10" fill="rgba(15,23,42,0.8)" stroke="rgba(56,189,248,0.4)"/>
+        <!-- Top arrow -->
+        <line x1="78" y1="20" x2="360" y2="20" stroke="#00e5ff" stroke-width="3"/>
+        <polygon points="360,14 374,20 360,26" fill="#00e5ff"/>
+        <text x="218" y="14" fill="#00e5ff" font-size="10.5" font-weight="800" text-anchor="middle">イオン化エネルギー 大 ／ 電気陰性度 大（F最大）</text>
+        <!-- Left arrow -->
+        <line x1="40" y1="138" x2="40" y2="46" stroke="#10b981" stroke-width="3"/>
+        <polygon points="34,48 40,34 46,48" fill="#10b981"/>
+        <text x="22" y="92" fill="#34d399" font-size="10" font-weight="800" text-anchor="middle" transform="rotate(-90 22 92)">上ほど大</text>
+        <!-- Corner Badges -->
+        <rect x="78" y="98" width="112" height="36" rx="8" fill="rgba(244,63,94,0.18)" stroke="#f43f5e"/>
+        <text x="134" y="114" fill="#fda4af" font-size="10.5" font-weight="800" text-anchor="middle">左下：アルカリ金属</text>
+        <text x="134" y="127" fill="#e2e8f0" font-size="9" text-anchor="middle">IE最小 → 陽イオンに超なりやすい</text>
+        <rect x="242" y="44" width="120" height="36" rx="8" fill="rgba(168,85,247,0.22)" stroke="#a855f7"/>
+        <text x="302" y="60" fill="#d8b4fe" font-size="10.5" font-weight="800" text-anchor="middle">右上：He(IE最大) / F</text>
+        <text x="302" y="73" fill="#e2e8f0" font-size="9" text-anchor="middle">電気陰性度は18族除くFが最大</text>
+        <!-- Diagonal trend -->
+        <line x1="168" y1="100" x2="255" y2="76" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="222" y="136" fill="#fde68a" font-size="9.5" text-anchor="middle">※同族下ほど殻が増えて原子半径↑・IE↓</text>
+      </svg>
+      <div class="svg-caption">📈 周期表トレンドマップ（イオン化エネルギー＆電気陰性度）</div>
+    </div>`;
+  }
+  if (type === 'mol_hub') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="molGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#10b981"/>
+          </linearGradient>
+        </defs>
+        <!-- Lines -->
+        <line x1="230" y1="95" x2="90" y2="42" stroke="#38bdf8" stroke-width="2.2"/>
+        <line x1="230" y1="95" x2="370" y2="42" stroke="#34d399" stroke-width="2.2"/>
+        <line x1="230" y1="95" x2="90" y2="148" stroke="#f59e0b" stroke-width="2.2"/>
+        <line x1="230" y1="95" x2="370" y2="148" stroke="#c084fc" stroke-width="2.2"/>
+        <!-- Center Hub -->
+        <circle cx="230" cy="95" r="36" fill="#0b1222" stroke="url(#molGrad)" stroke-width="3"/>
+        <text x="230" y="92" fill="#00e5ff" font-size="14" font-weight="900" text-anchor="middle">mol</text>
+        <text x="230" y="107" fill="#cbd5e1" font-size="9.5" text-anchor="middle">物質量 n</text>
+        <!-- Nodes -->
+        <rect x="14" y="16" width="136" height="48" rx="10" fill="rgba(14,165,233,0.16)" stroke="#38bdf8"/>
+        <text x="82" y="36" fill="#7dd3fc" font-size="11" font-weight="800" text-anchor="middle">質量 w [g]</text>
+        <text x="82" y="53" fill="#e2e8f0" font-size="9.5" text-anchor="middle">× モル質量 M [g/mol]</text>
+
+        <rect x="310" y="16" width="136" height="48" rx="10" fill="rgba(16,185,129,0.16)" stroke="#34d399"/>
+        <text x="378" y="36" fill="#6ee7b7" font-size="11" font-weight="800" text-anchor="middle">粒子の個数 N [個]</text>
+        <text x="378" y="53" fill="#e2e8f0" font-size="9.5" text-anchor="middle">× 6.0×10²³ [/mol]</text>
+
+        <rect x="14" y="126" width="136" height="48" rx="10" fill="rgba(245,158,11,0.16)" stroke="#f59e0b"/>
+        <text x="82" y="146" fill="#fde68a" font-size="11" font-weight="800" text-anchor="middle">気体体積 V [L]</text>
+        <text x="82" y="163" fill="#fecdd3" font-size="9.5" font-weight="700" text-anchor="middle">× 22.4 L/mol (気体限定!)</text>
+
+        <rect x="310" y="126" width="136" height="48" rx="10" fill="rgba(168,85,247,0.16)" stroke="#c084fc"/>
+        <text x="378" y="146" fill="#d8b4fe" font-size="11" font-weight="800" text-anchor="middle">モル濃度 c [mol/L]</text>
+        <text x="378" y="163" fill="#e2e8f0" font-size="9.5" text-anchor="middle">n = c × V[L] (mL→÷1000)</text>
+      </svg>
+      <div class="svg-caption">🧮 mol 中心の4大換算ハブ（すべて mol を経由する！）</div>
+    </div>`;
+  }
+  if (type === 'solubility_diagram') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 420 185" xmlns="http://www.w3.org/2000/svg">
+        <rect x="52" y="16" width="330" height="135" fill="rgba(6,10,19,0.72)" stroke="rgba(56,189,248,0.4)"/>
+        <path d="M52,138 Q180,122 365,24" fill="none" stroke="#00e5ff" stroke-width="2.6"/>
+        <!-- Cooling path from T2 to T1 -->
+        <circle cx="295" cy="70" r="5" fill="#fbbf24"/>
+        <line x1="295" y1="70" x2="155" y2="70" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="155" cy="70" r="5" fill="#f43f5e"/>
+        <line x1="155" y1="70" x2="155" y2="117" stroke="#f43f5e" stroke-width="3.2"/>
+        <circle cx="155" cy="117" r="4.5" fill="#10b981"/>
+        <text x="228" y="62" fill="#fde68a" font-size="10" font-weight="700" text-anchor="middle">← 冷却（水100g基準に注意！）</text>
+        <text x="218" y="98" fill="#fda4af" font-size="10.5" font-weight="800" text-anchor="middle">析出量＝元の溶質 − 飽和量</text>
+        <text x="155" y="166" fill="#94a3b8" font-size="10" text-anchor="middle">冷却後温度 T₁</text>
+        <text x="295" y="166" fill="#94a3b8" font-size="10" text-anchor="middle">高温 T₂</text>
+        <text x="22" y="88" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="middle" transform="rotate(-90 22 88)">溶解度(g/100g水)</text>
+      </svg>
+      <div class="svg-caption">📉 溶解度曲線と再結晶・析出量の原理モデル</div>
+    </div>`;
+  }
+  if (type === 'ph_scale') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 150" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="phBar" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f43f5e"/><stop offset="30%" stop-color="#f59e0b"/>
+            <stop offset="50%" stop-color="#10b981"/><stop offset="72%" stop-color="#0ea5e9"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <rect x="24" y="42" width="412" height="22" rx="11" fill="url(#phBar)"/>
+        ${[0,2,4,7,10,12,14].map((v) => {
+          const x = 24 + (v/14)*412;
+          return `<line x1="${x}" y1="36" x2="${x}" y2="70" stroke="#e2e8f0" stroke-width="1.2"/>
+                  <text x="${x}" y="31" fill="#e2e8f0" font-size="10.5" font-weight="800" text-anchor="middle">${v}</text>`;
+        }).join('')}
+        <text x="90" y="86" fill="#fda4af" font-size="10" font-weight="800" text-anchor="middle">酸性 [H⁺]&gt;10⁻⁷</text>
+        <text x="230" y="86" fill="#6ee7b7" font-size="10" font-weight="800" text-anchor="middle">中性 pH=7</text>
+        <text x="370" y="86" fill="#c4b5fd" font-size="10" font-weight="800" text-anchor="middle">塩基性 [OH⁻]&gt;10⁻⁷</text>
+        <!-- MO & PP bands -->
+        <rect x="115" y="102" width="42" height="22" rx="5" fill="rgba(245,158,11,0.28)" stroke="#f59e0b"/>
+        <text x="136" y="117" fill="#fde68a" font-size="9.5" font-weight="800" text-anchor="middle">MO 3.1-4.4</text>
+        <rect x="260" y="102" width="54" height="22" rx="5" fill="rgba(244,63,94,0.26)" stroke="#f43f5e"/>
+        <text x="287" y="117" fill="#fda4af" font-size="9.5" font-weight="800" text-anchor="middle">PP 8.0-9.8</text>
+        <text x="230" y="142" fill="#94a3b8" font-size="9.5" text-anchor="middle">※酸を水で薄めても中性(pH7)は絶対に超えない！</text>
+      </svg>
+      <div class="svg-caption">🧪 pHスケール ＆ 指示薬（MO / PP）変色域チャート</div>
+    </div>`;
+  }
+  if (type === 'titration_tools') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 165" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left: Rinse with solution -->
+        <rect x="8" y="10" width="216" height="145" rx="12" fill="rgba(0,229,255,0.08)" stroke="#00e5ff"/>
+        <text x="116" y="30" fill="#00e5ff" font-size="11.5" font-weight="800" text-anchor="middle">⭕ 共洗い必須（濃度厳守）</text>
+        <!-- Pipette -->
+        <line x1="66" y1="44" x2="66" y2="112" stroke="#7dd3fc" stroke-width="4"/>
+        <ellipse cx="66" cy="78" rx="9" ry="18" fill="rgba(0,229,255,0.25)" stroke="#7dd3fc" stroke-width="2"/>
+        <text x="66" y="128" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="middle">ホールピペット</text>
+        <!-- Burette -->
+        <rect x="158" y="44" width="12" height="62" rx="2" fill="rgba(0,229,255,0.2)" stroke="#7dd3fc" stroke-width="1.8"/>
+        <line x1="152" y1="96" x2="176" y2="96" stroke="#fbbf24" stroke-width="3"/>
+        <text x="164" y="128" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="middle">ビュレット</text>
+        <text x="116" y="146" fill="#bae6fd" font-size="9" text-anchor="middle">水滴が残ると薄まって濃度が狂う！</text>
+        <!-- Right: Pure water OK -->
+        <rect x="236" y="10" width="216" height="145" rx="12" fill="rgba(244,63,94,0.08)" stroke="#f43f5e"/>
+        <text x="344" y="30" fill="#fda4af" font-size="11.5" font-weight="800" text-anchor="middle">❌ 共洗いNG（濡れたままOK）</text>
+        <!-- Conical Beaker -->
+        <path d="M276,56 L304,56 L316,108 L264,108 Z" fill="rgba(16,185,129,0.16)" stroke="#34d399" stroke-width="2"/>
+        <text x="290" y="128" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="middle">コニカルビーカー</text>
+        <!-- Volumetric Flask -->
+        <rect x="390" y="44" width="12" height="34" fill="rgba(16,185,129,0.12)" stroke="#34d399" stroke-width="1.8"/>
+        <circle cx="396" cy="94" r="18" fill="rgba(16,185,129,0.18)" stroke="#34d399" stroke-width="2"/>
+        <text x="396" y="128" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="middle">メスフラスコ</text>
+        <text x="344" y="146" fill="#fecdd3" font-size="9" text-anchor="middle">純水が残っても中の溶質mol数は不変！</text>
+      </svg>
+      <div class="svg-caption">🧪 中和滴定4大器具の「共洗い○×」一発判別図</div>
+    </div>`;
+  }
+  if (type === 'ionization_series') {
+    const metals = ['K','Ca','Na','Mg','Al','Zn','Fe','Ni','Sn','Pb','(H2)','Cu','Hg','Ag','Pt','Au'];
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 155" xmlns="http://www.w3.org/2000/svg">
+        <text x="230" y="18" fill="#00e5ff" font-size="10.5" font-weight="800" text-anchor="middle">← 陽イオンになりやすい（負極・強還元剤）　　なりにくい（正極） →</text>
+        ${metals.map((m, i) => {
+          const x = 10 + i * 27.6;
+          const isH = m === '(H2)';
+          const col = i < 3 ? '#f43f5e' : i < 7 ? '#f59e0b' : i < 10 ? '#eab308' : isH ? '#00e5ff' : i < 14 ? '#38bdf8' : '#a855f7';
+          return `
+            <rect x="${x}" y="30" width="25" height="34" rx="5" fill="${isH ? 'rgba(0,229,255,0.22)' : 'rgba(15,23,42,0.9)'}" stroke="${col}" stroke-width="1.4"/>
+            <text x="${x+12.5}" y="51" fill="${isH ? '#00e5ff' : '#f8fafc'}" font-size="${isH ? 8.5 : 10}" font-weight="800" text-anchor="middle">${m}</text>`;
+        }).join('')}
+        <!-- Reaction zones -->
+        <rect x="10" y="74" width="81" height="22" rx="4" fill="rgba(244,63,94,0.2)"/><text x="50" y="89" fill="#fda4af" font-size="8.5" font-weight="700" text-anchor="middle">冷水と反応</text>
+        <rect x="94" y="74" width="110" height="22" rx="4" fill="rgba(245,158,11,0.2)"/><text x="149" y="89" fill="#fde68a" font-size="8.5" font-weight="700" text-anchor="middle">熱水・高温水蒸気</text>
+        <rect x="10" y="102" width="274" height="22" rx="4" fill="rgba(16,185,129,0.18)"/><text x="147" y="117" fill="#6ee7b7" font-size="9" font-weight="700" text-anchor="middle">希酸(HCl・希H₂SO₄)に溶けて H₂ 発生</text>
+        <rect x="314" y="102" width="80" height="22" rx="4" fill="rgba(56,189,248,0.18)"/><text x="354" y="117" fill="#7dd3fc" font-size="8.5" font-weight="700" text-anchor="middle">硝酸・熱濃硫酸</text>
+        <rect x="398" y="102" width="52" height="22" rx="4" fill="rgba(168,85,247,0.22)"/><text x="424" y="117" fill="#d8b4fe" font-size="8.5" font-weight="700" text-anchor="middle">王水のみ</text>
+        <text x="230" y="144" fill="#cbd5e1" font-size="9.5" text-anchor="middle">※トタン(Znめっき:傷ついてもZnが先に溶けFeを守る) vs ブリキ(Snめっき:Feが先に腐食)</text>
+      </svg>
+      <div class="svg-caption">⚡ 金属のイオン化傾向と水・酸との反応性マップ</div>
+    </div>`;
+  }
+  if (type === 'redox_diagram') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 148" xmlns="http://www.w3.org/2000/svg">
+        <line x1="36" y1="68" x2="424" y2="68" stroke="#64748b" stroke-width="2.5"/>
+        ${[-2,-1,0,1,2,4,6,7].map((n, i) => {
+          const x = 48 + i * 52;
+          return `<circle cx="${x}" cy="68" r="5" fill="${n===0?'#00e5ff':'#94a3b8'}"/>
+                  <text x="${x}" y="87" fill="${n===0?'#00e5ff':'#cbd5e1'}" font-size="11" font-weight="800" text-anchor="middle">${n>0?'+'+n:n}</text>`;
+        }).join('')}
+        <!-- Oxidation arrow right -->
+        <path d="M130,44 Q230,18 330,44" fill="none" stroke="#10b981" stroke-width="2.6"/>
+        <polygon points="326,38 338,45 325,50" fill="#10b981"/>
+        <text x="230" y="24" fill="#34d399" font-size="11" font-weight="800" text-anchor="middle">酸化される（酸化数↑・e⁻放出）＝ 還元剤</text>
+        <!-- Reduction arrow left -->
+        <path d="M330,104 Q230,130 130,104" fill="none" stroke="#f43f5e" stroke-width="2.6"/>
+        <polygon points="134,98 122,105 135,110" fill="#f43f5e"/>
+        <text x="230" y="138" fill="#fda4af" font-size="11" font-weight="800" text-anchor="middle">還元される（酸化数↓・e⁻受容）＝ 酸化剤</text>
+      </svg>
+      <div class="svg-caption">🔄 酸化数数直線と「酸化剤／還元剤」の対応関係</div>
+    </div>`;
+  }
+  if (type === 'separation_methods') {
+    const items = [
+      ['ろ過','粒子の大きさ','固体＋液体(泥水)','#38bdf8'],
+      ['蒸留','沸点(不揮発溶質)','食塩水→純水','#00e5ff'],
+      ['分留','沸点(液体どうし)','原油・水＋エタノール','#34d399'],
+      ['再結晶','温度による溶解度差','KNO₃＋少量NaCl','#fbbf24'],
+      ['抽出','溶媒への溶けやすさ','ヨウ素水→ヘキサン','#c084fc'],
+      ['クロマト','吸着・移動速度差','インク色素の分離','#fb7185']
+    ];
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 158" xmlns="http://www.w3.org/2000/svg">
+        ${items.map((it, i) => {
+          const col = i % 3, row = Math.floor(i / 3);
+          const x = 8 + col * 150, y = 10 + row * 72;
+          return `
+            <rect x="${x}" y="${y}" width="142" height="62" rx="10" fill="rgba(15,23,42,0.86)" stroke="${it[3]}" stroke-opacity="0.6"/>
+            <text x="${x+71}" y="${y+20}" fill="${it[3]}" font-size="11.5" font-weight="800" text-anchor="middle">${it[0]}</text>
+            <text x="${x+71}" y="${y+37}" fill="#f8fafc" font-size="9.5" font-weight="700" text-anchor="middle">原理：${it[1]}</text>
+            <text x="${x+71}" y="${y+52}" fill="#94a3b8" font-size="9" text-anchor="middle">${it[2]}</text>`;
+        }).join('')}
+      </svg>
+      <div class="svg-caption">🔬 混合物の分離6法・原理と代表例マップ</div>
+    </div>`;
+  }
   return '';
+}
+
+function getAutoCardSvg(c) {
+  if (!c) return '';
+  if (c.svg_type) return c.svg_type;
+  const txt = `${c.term || ''} ${c.sub_unit || ''} ${c.formula || ''} ${(c.tags || []).join(' ')}`;
+  if (/リービッヒ|蒸留/.test(txt)) return 'distillation';
+  if (/ろ過|再結晶|抽出|クロマト|分離/.test(txt)) return 'separation_methods';
+  if (/炎色/.test(txt)) return 'flame_test';
+  if (/同位体|同素体|アイソトープ/.test(txt)) return 'isotopes_allotropes';
+  if (/極性|分子の形|折れ線|三角錐|直線形/.test(txt)) return 'molecular_shapes';
+  if (/イオン化エネルギー|電気陰性度|電子親和力|周期律|周期表/.test(txt)) return 'periodic_trend';
+  if (/イオン結晶|共有結合結晶|分子結晶|金属結晶|結晶/.test(txt)) return 'crystals_4';
+  if (/加熱曲線|状態変化|熱運動|融解|沸騰/.test(txt)) return 'heating_curve';
+  if (/溶解度|析出/.test(txt)) return 'solubility_diagram';
+  if (/22\.4|モル|mol|アボガドロ|濃度|過不足|量的/.test(txt)) return 'mol_hub';
+  if (/共洗い|ビュレット|ピペット|メスフラスコ|コニカル/.test(txt)) return 'titration_tools';
+  if (/滴定曲線|指示薬|変色域|中和滴定/.test(txt)) return 'titration_weak_acid';
+  if (/強酸|強塩基|弱酸|電離度|pH|イオン積|塩の/.test(txt)) return 'ph_scale';
+  if (/ダニエル|ボルタ|電池|素焼き/.test(txt)) return 'battery_daniell';
+  if (/イオン化傾向|イオン化列|トタン|ブリキ|不動態/.test(txt)) return 'ionization_series';
+  if (/酸化数|酸化還元|酸化剤|還元剤|半反応式|過酸化水素/.test(txt)) return 'redox_diagram';
+  return '';
+}
+
+function maskTermInText(text, term) {
+  if (!text || !term) return text || '';
+  const cleanTerm = term.replace(/（[^）]*）|\([^)]*\)/g, '').trim();
+  const candidates = [term, cleanTerm, ...cleanTerm.split(/[と・／\/]/)].filter((w) => w && w.length >= 2);
+  let out = String(text);
+  candidates.sort((a, b) => b.length - a.length).forEach((w) => {
+    const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp(escaped, 'g'), '【 ？？？ 】');
+  });
+  return out;
 }
 
 // =========================================================
@@ -1094,6 +1497,80 @@ function renderCardsTab() {
     const c = list[STATE.cardIdx];
     const isMastered = !!USER.mastered[c.id];
     const isWeak = !!USER.weakCards[c.id];
+    const isRev = STATE.cardMode === 'reverse';
+    const autoSvg = getAutoCardSvg(c);
+
+    // Front side content (Spoiler-free!)
+    let frontHtml = '';
+    if (!isRev) {
+      // Term -> Explanation mode (formula hidden on front; optional hint button!)
+      const hintText = c.formula || (c.sub_unit ? `ヒント分野：${c.sub_unit}` : '');
+      frontHtml = `
+        <div class="flash-term">${formatChem(c.term)}</div>
+        ${!STATE.cardFlipped && hintText ? `
+          <div>
+            <button class="hint-toggle-btn" onclick="toggleCardHint(event)">
+              💡 ${STATE.cardHintShown ? 'ヒントを隠す' : 'ヒント（化学式・キーワード）をチラ見'}
+            </button>
+            ${STATE.cardHintShown ? `<div class="hint-reveal-box mono">${formatChem(hintText)}</div>` : ''}
+          </div>
+        ` : ''}
+      `;
+    } else {
+      // Reverse mode: Masked summary -> Guess Term!
+      const maskedSummary = maskTermInText(c.summary_card, c.term);
+      const revHint = c.formula
+        ? `関連式・数値：${c.formula}`
+        : (c.sub_unit ? `小単元ヒント：${c.sub_unit}` : '');
+      frontHtml = `
+        <div class="reverse-prompt">
+          <div style="font-size:0.74rem;color:var(--cyan);font-weight:800;margin-bottom:6px;">❓ この説明にあてはまる用語・法則は？</div>
+          <div>${formatChem(maskedSummary).replace(/【 ？？？ 】/g, '<span class="blank-pill">？</span>')}</div>
+        </div>
+        ${!STATE.cardFlipped && revHint ? `
+          <div>
+            <button class="hint-toggle-btn" onclick="toggleCardHint(event)">
+              💡 ${STATE.cardHintShown ? 'ヒントを隠す' : 'ヒント（式・小単元）をチラ見'}
+            </button>
+            ${STATE.cardHintShown ? `<div class="hint-reveal-box mono">${formatChem(revHint)}</div>` : ''}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // Back side content (2枚目：答え＋化学式＋自動SVG図解＋本質・因果・共テの罠・ペア比較)
+    const backHtml = `
+      <div style="margin-top:10px;">
+        ${isRev ? `
+          <div class="answer-banner">
+            <div class="lbl">ANSWER（正解の用語）</div>
+            <div class="val">${formatChem(c.term)}</div>
+          </div>
+        ` : ''}
+        ${c.formula ? `<div class="flash-formula mono" style="margin-top:6px;">🔑 ${formatChem(c.formula)}</div>` : ''}
+        ${autoSvg ? renderPresetSVG(autoSvg, true) : ''}
+        <div class="info-box box-cyan">
+          <div class="info-box-title">📘 本質・定義</div>
+          <div>${formatChem(c.summary_card)}</div>
+        </div>
+        ${c.micro_macro ? `
+          <div class="info-box box-emerald">
+            <div class="info-box-title">🔬 ミクロ → マクロ因果</div>
+            <div>${formatChem(c.micro_macro)}</div>
+          </div>` : ''}
+        ${c.kyote_trap ? `
+          <div class="info-box box-rose">
+            <div class="info-box-title">⚡ 共テの罠・ひっかけ</div>
+            <div>${formatChem(c.kyote_trap)}</div>
+          </div>` : ''}
+        ${c.compare_pair ? `
+          <div class="info-box box-amber">
+            <div class="info-box-title">⚖️ 紛らわしいペア比較</div>
+            <div>${formatChem(c.compare_pair)}</div>
+          </div>` : ''}
+      </div>
+    `;
+
     cardArea = `
       <div class="flash-stage">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.8rem;color:var(--text-dim);">
@@ -1113,38 +1590,15 @@ function renderCardsTab() {
                 ${isWeak ? '<span class="badge b-rose">⚠ 要復習</span>' : ''}
               </div>
             </div>
-            <div class="flash-term">${formatChem(c.term)}</div>
-            ${c.formula ? `<div class="flash-formula mono">${formatChem(c.formula)}</div>` : ''}
+            ${frontHtml}
           </div>
 
           ${!STATE.cardFlipped ? `
-            <div style="text-align:center;padding:28px 0 10px;color:var(--text-dim);font-size:0.86rem;">
-              <div style="font-size:1.4rem;margin-bottom:6px;opacity:0.7;">👆</div>
-              タップして原理・因果・共テの罠を表示
+            <div style="text-align:center;padding:24px 0 8px;color:var(--text-dim);font-size:0.86rem;">
+              <div style="font-size:1.35rem;margin-bottom:5px;opacity:0.75;">👆</div>
+              ${isRev ? 'タップして正解・図解・解説を表示' : 'タップして化学式・図解・原理・罠を表示'}
             </div>
-          ` : `
-            <div style="margin-top:12px;">
-              <div class="info-box box-cyan">
-                <div class="info-box-title">📘 本質・定義</div>
-                <div>${formatChem(c.summary_card)}</div>
-              </div>
-              ${c.micro_macro ? `
-                <div class="info-box box-emerald">
-                  <div class="info-box-title">🔬 ミクロ → マクロ因果</div>
-                  <div>${formatChem(c.micro_macro)}</div>
-                </div>` : ''}
-              ${c.kyote_trap ? `
-                <div class="info-box box-rose">
-                  <div class="info-box-title">⚡ 共テの罠・ひっかけ</div>
-                  <div>${formatChem(c.kyote_trap)}</div>
-                </div>` : ''}
-              ${c.compare_pair ? `
-                <div class="info-box box-amber">
-                  <div class="info-box-title">⚖️ 紛らわしいペア比較</div>
-                  <div>${formatChem(c.compare_pair)}</div>
-                </div>` : ''}
-            </div>
-          `}
+          ` : backHtml}
         </div>
 
         <div class="flash-controls">
@@ -1162,6 +1616,10 @@ function renderCardsTab() {
         <div class="mono" style="font-size:0.82rem;color:var(--emerald);">習得率 ${pct}% (${masteredCount}/${totalAll})</div>
       </div>
       <div class="progress-track" style="margin-bottom:12px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+      <div class="mode-switch-bar">
+        <button class="mode-pill ${STATE.cardMode==='term'?'active':''}" onclick="setCardMode('term')">🔤 用語 → 解説（通常）</button>
+        <button class="mode-pill ${STATE.cardMode==='reverse'?'active':''}" onclick="setCardMode('reverse')">❓ 説明 → 用語（逆向き）</button>
+      </div>
       <div class="chip-row">
         ${UNITS.map((u) => `<button class="chip ${STATE.cardUnit===u?'active':''}" onclick="setCardFilter('unit','${u}')">${u}</button>`).join('')}
       </div>
@@ -1173,10 +1631,21 @@ function renderCardsTab() {
   `;
 }
 
+function setCardMode(mode) {
+  STATE.cardMode = mode;
+  STATE.cardFlipped = false;
+  STATE.cardHintShown = false;
+  render();
+}
+function toggleCardHint(e) {
+  if (e) e.stopPropagation();
+  STATE.cardHintShown = !STATE.cardHintShown;
+  render();
+}
 function setCardFilter(kind, val) {
   if (kind === 'unit') STATE.cardUnit = val;
   if (kind === 'level') STATE.cardLevel = val;
-  STATE.cardIdx = 0; STATE.cardFlipped = false; STATE.cardHistory = [];
+  STATE.cardIdx = 0; STATE.cardFlipped = false; STATE.cardHintShown = false; STATE.cardHistory = [];
   render();
 }
 function toggleCardFlip() { STATE.cardFlipped = !STATE.cardFlipped; render(); }
@@ -1195,6 +1664,7 @@ function judgeCard(ok) {
   else { USER.weakCards[c.id] = true; delete USER.mastered[c.id]; }
   saveUserState();
   STATE.cardFlipped = false;
+  STATE.cardHintShown = false;
   STATE.cardIdx = (STATE.cardIdx + 1) % list.length;
   render();
 }
@@ -1207,6 +1677,7 @@ function undoCard() {
   saveUserState();
   STATE.cardIdx = last.idx;
   STATE.cardFlipped = false;
+  STATE.cardHintShown = false;
   render();
 }
 
@@ -1856,6 +2327,10 @@ function renderDictItems(items) {
       <div style="font-size:0.88rem;line-height:1.6;">${formatChem(c.summary_card)}</div>
       ${c.micro_macro ? `<div class="info-box box-emerald" style="margin-top:8px;"><b>🔬 因果：</b>${formatChem(c.micro_macro)}</div>` : ''}
       ${c.kyote_trap ? `<div class="info-box box-rose" style="margin-top:8px;"><b>⚡ 共テの罠：</b>${formatChem(c.kyote_trap)}</div>` : ''}
+      ${(() => {
+        const svgId = getAutoCardSvg(c);
+        return svgId ? `<details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--cyan);font-size:0.8rem;font-weight:700;">📊 図解を表示する</summary>${renderPresetSVG(svgId, true)}</details>` : '';
+      })()}
     </div>`).join('');
 }
 function renderDictListOnly() {
