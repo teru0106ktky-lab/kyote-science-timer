@@ -1,0 +1,18 @@
+{
+  "name": "ChemCore Lab - 共テ化学基礎 完全攻略ラボ",
+  "short_name": "ChemCore Lab",
+  "description": "知識確認・小問演習・30分ガチ共テ模試・周期表＆辞書を統合したサイバーラボ型化学基礎PWA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

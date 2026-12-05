@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>ChemCore Lab | 共通テスト化学基礎</title>
+<style>
+:root {
+  --bg-0: #060a13;
+  --bg-1: #0b1222;
+  --bg-2: #121c33;
+  --card: rgba(16, 26, 48, 0.78);
+  --card-solid: #101a30;
+  --border: rgba(56, 189, 248, 0.18);
+  --border-strong: rgba(0, 229, 255, 0.45);
+  --cyan: #00e5ff;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --purple: #a855f7;
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+  --text-muted: #64748b;
+  --radius: 16px;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --glow-cyan: 0 0 18px rgba(0, 229, 255, 0.25);
+  --glow-emerald: 0 0 18px rgba(16, 185, 129, 0.25);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(0, 229, 255, 0.10), transparent 36%),
+    radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.09), transparent 34%),
+    linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+/* Header */
+.app-header {
+  position: sticky; top: 0; z-index: 40;
+  height: 58px;
+  padding: 0 16px;
+  padding-top: env(safe-area-inset-top);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(6, 10, 19, 0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; letter-spacing: 0.04em; font-size: 1.05rem;
+}
+.brand-logo {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(16,185,129,0.2));
+  border: 1px solid var(--border-strong);
+  display: grid; place-items: center;
+  box-shadow: var(--glow-cyan);
+}
+.brand span {
+  background: linear-gradient(90deg, #00e5ff, #10b981);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header-actions { display: flex; align-items: center; gap: 8px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--border);
+  background: rgba(18, 28, 51, 0.85);
+  color: var(--text);
+  padding: 8px 14px; border-radius: 11px;
+  font-size: 0.86rem; font-weight: 600; cursor: pointer;
+  transition: all 0.16s ease;
+}
+.btn:hover { border-color: var(--border-strong); background: rgba(24, 38, 68, 0.95); }
+.btn:active { transform: scale(0.97); }
+.btn-cyan {
+  background: linear-gradient(135deg, rgba(0,229,255,0.22), rgba(16,185,129,0.22));
+  border-color: var(--cyan); color: #e0faff; box-shadow: var(--glow-cyan);
+}
+.btn-emerald {
+  background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: #a7f3d0;
+}
+.btn-rose {
+  background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: #fecdd3;
+}
+.btn-amber {
+  background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fde68a;
+}
+.btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 9px; }
+
+/* Main container & Bottom Nav */
+.app-main {
+  max-width: 1280px; margin: 0 auto;
+  padding: 16px 14px calc(86px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: rgba(7, 11, 20, 0.92);
+  backdrop-filter: blur(18px);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-item {
+  border: none; background: transparent; color: var(--text-muted);
+  padding: 10px 4px 9px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 0.72rem; font-weight: 600; transition: color 0.15s;
+}
+.nav-item .nav-icon { font-size: 1.25rem; line-height: 1; }
+.nav-item.active { color: var(--cyan); position: relative; }
+.nav-item.active::before {
+  content: ""; position: absolute; top: 0; left: 20%; right: 20%; height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--emerald));
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+/* Cards & Panels */
+.panel {
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.panel + .panel { margin-top: 14px; }
+
+/* Badges & Chips */
+.chip-row {
+  display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px;
+}
+.chip {
+  padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  border: 1px solid var(--border); background: rgba(15, 23, 42, 0.75);
+  color: var(--text-dim); cursor: pointer; transition: all 0.15s;
+}
+.chip.active {
+  background: rgba(0, 229, 255, 0.16); border-color: var(--cyan);
+  color: #e0faff; box-shadow: 0 0 12px rgba(0, 229, 255, 0.22);
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  border: 1px solid transparent;
+}
+.b-cyan { background: rgba(0,229,255,0.14); color: var(--cyan); border-color: rgba(0,229,255,0.35); }
+.b-emerald { background: rgba(16,185,129,0.14); color: #34d399; border-color: rgba(16,185,129,0.35); }
+.b-amber { background: rgba(245,158,11,0.14); color: #fbbf24; border-color: rgba(245,158,11,0.35); }
+.b-rose { background: rgba(244,63,94,0.14); color: #fb7185; border-color: rgba(244,63,94,0.35); }
+.b-purple { background: rgba(168,85,247,0.14); color: #c084fc; border-color: rgba(168,85,247,0.35); }
+
+/* Chem formatting */
+u.underline-atom {
+  text-decoration: none;
+  border-bottom: 2px solid var(--cyan);
+  color: #7dd3fc;
+  padding: 0 1px;
+  font-weight: 700;
+}
+sub, sup { font-size: 0.72em; line-height: 0; }
+
+/* Progress Bar */
+.progress-track {
+  height: 7px; border-radius: 999px;
+  background: rgba(148, 163, 184, 0.15); overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--cyan), var(--emerald));
+  transition: width 0.25s ease;
+}
+
+/* Flashcard (Swipe) */
+.flash-stage {
+  max-width: 620px; margin: 10px auto 0;
+  perspective: 1200px;
+}
+.flash-card {
+  position: relative;
+  min-height: 360px;
+  background: linear-gradient(160deg, rgba(16, 28, 52, 0.94), rgba(10, 17, 34, 0.96));
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  padding: 22px 20px;
+  box-shadow: var(--shadow), var(--glow-cyan);
+  cursor: pointer;
+  user-select: none;
+  touch-action: pan-y;
+  transition: transform 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.flash-card.swiping-right { border-color: var(--emerald); box-shadow: 0 0 28px rgba(16,185,129,0.45); }
+.flash-card.swiping-left { border-color: var(--rose); box-shadow: 0 0 28px rgba(244,63,94,0.45); }
+.flash-term {
+  font-size: 1.55rem; font-weight: 800; line-height: 1.35; margin: 14px 0 8px;
+  color: #f8fafc;
+}
+.flash-formula {
+  font-size: 1.05rem; color: var(--cyan); font-weight: 700;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  padding: 8px 12px; border-radius: 10px; display: inline-block;
+}
+.info-box {
+  border-radius: 12px; padding: 11px 13px; margin-top: 10px;
+  font-size: 0.88rem; line-height: 1.6;
+}
+.info-box-title {
+  font-size: 0.74rem; font-weight: 800; letter-spacing: 0.04em;
+  text-transform: uppercase; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;
+}
+.box-cyan { background: rgba(0, 229, 255, 0.08); border-left: 3px solid var(--cyan); }
+.box-emerald { background: rgba(16, 185, 129, 0.10); border-left: 3px solid var(--emerald); }
+.box-rose { background: rgba(244, 63, 94, 0.11); border-left: 3px solid var(--rose); }
+.box-amber { background: rgba(245, 158, 11, 0.10); border-left: 3px solid var(--amber); }
+.box-purple { background: rgba(168, 85, 247, 0.10); border-left: 3px solid var(--purple); }
+
+.flash-controls {
+  display: grid; grid-template-columns: auto 1fr 1fr; gap: 10px;
+  margin-top: 14px;
+}
+
+/* Split Layout for iPad Landscape / Desktop (Exam & Drill) */
+.split-layout {
+  display: grid; grid-template-columns: 1fr; gap: 14px;
+}
+@media (min-width: 900px) {
+  .split-layout.has-split {
+    grid-template-columns: minmax(340px, 46%) 1fr;
+    align-items: start;
+  }
+  .split-left {
+    position: sticky; top: 72px;
+    max-height: calc(100vh - 155px);
+    overflow-y: auto;
+  }
+}
+
+/* Choice List & Matrix Table */
+.choice-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+.choice-btn {
+  width: 100%; text-align: left;
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 12px 14px; border-radius: 13px;
+  border: 1px solid var(--border);
+  background: rgba(13, 21, 38, 0.85);
+  color: var(--text); font-size: 0.93rem; line-height: 1.5;
+  cursor: pointer; transition: all 0.15s;
+}
+.choice-btn:hover { border-color: var(--border-strong); background: rgba(22, 35, 62, 0.95); }
+.choice-btn.selected { border-color: var(--cyan); background: rgba(0, 229, 255, 0.14); box-shadow: 0 0 14px rgba(0,229,255,0.2); }
+.choice-btn.correct { border-color: var(--emerald); background: rgba(16, 185, 129, 0.20); }
+.choice-btn.wrong { border-color: var(--rose); background: rgba(244, 63, 94, 0.20); }
+.choice-num {
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: grid; place-items: center;
+  font-size: 0.82rem; font-weight: 800; color: var(--cyan);
+}
+.choice-btn.selected .choice-num { background: var(--cyan); color: #060a13; }
+.choice-btn.correct .choice-num { background: var(--emerald); border-color: var(--emerald); color: #060a13; }
+.choice-btn.wrong .choice-num { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+.matrix-table {
+  width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: 10px;
+  font-size: 0.86rem;
+}
+.matrix-table th {
+  color: var(--cyan); font-weight: 700; padding: 6px 8px; text-align: center;
+  border-bottom: 1px solid var(--border); font-size: 0.8rem;
+}
+.matrix-row {
+  cursor: pointer; transition: all 0.15s;
+}
+.matrix-row td {
+  background: rgba(13, 21, 38, 0.88);
+  padding: 10px 8px; text-align: center;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.matrix-row td:first-child { border-left: 1px solid var(--border); border-radius: 11px 0 0 11px; width: 42px; font-weight: 800; color: var(--cyan); }
+.matrix-row td:last-child { border-right: 1px solid var(--border); border-radius: 0 11px 11px 0; }
+.matrix-row:hover td { background: rgba(24, 38, 66, 0.95); border-color: var(--border-strong); }
+.matrix-row.selected td { background: rgba(0, 229, 255, 0.16); border-color: var(--cyan); }
+.matrix-row.correct td { background: rgba(16, 185, 129, 0.22); border-color: var(--emerald); }
+.matrix-row.wrong td { background: rgba(244, 63, 94, 0.22); border-color: var(--rose); }
+
+/* Data Table in Questions */
+.q-table {
+  width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.84rem;
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+}
+.q-table th, .q-table td {
+  padding: 8px 10px; border: 1px solid rgba(56,189,248,0.16); text-align: center;
+}
+.q-table th { background: rgba(0, 229, 255, 0.12); color: #bae6fd; font-weight: 700; }
+.q-table tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
+
+/* SVG Container */
+.svg-wrap {
+  background: rgba(8, 13, 25, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 14px;
+  padding: 10px; margin: 10px 0;
+  text-align: center;
+}
+.svg-wrap svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.svg-caption { font-size: 0.78rem; color: var(--text-dim); margin-top: 6px; font-weight: 600; }
+
+/* Exam Mark Bar & Timer */
+.exam-topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 12px 14px;
+  background: rgba(12, 20, 38, 0.92);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px; margin-bottom: 12px;
+}
+.timer-display {
+  font-size: 1.45rem; font-weight: 800; letter-spacing: 0.05em;
+  color: var(--cyan); text-shadow: 0 0 12px rgba(0,229,255,0.4);
+}
+.timer-display.warn { color: var(--amber); }
+.timer-display.danger { color: var(--rose); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+.mark-grid {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+}
+.mark-pill {
+  min-width: 44px; padding: 6px 8px; border-radius: 9px;
+  border: 1px solid var(--border); background: rgba(13, 21, 38, 0.85);
+  color: var(--text-dim); font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; position: relative; text-align: center;
+}
+.mark-pill.answered { background: rgba(0, 229, 255, 0.16); border-color: rgba(0,229,255,0.45); color: #e0faff; }
+.mark-pill.current { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,229,255,0.35); color: #fff; }
+.mark-pill.flagged::after {
+  content: "🚩"; position: absolute; top: -6px; right: -4px; font-size: 0.65rem;
+}
+.mark-pill.res-ok { background: rgba(16,185,129,0.22); border-color: var(--emerald); color: #a7f3d0; }
+.mark-pill.res-ng { background: rgba(244,63,94,0.22); border-color: var(--rose); color: #fecdd3; }
+
+/* Periodic Table */
+.pt-scroll { overflow-x: auto; padding-bottom: 8px; }
+.pt-grid {
+  display: grid; grid-template-columns: repeat(18, minmax(40px, 1fr));
+  gap: 4px; min-width: 740px;
+}
+.pt-cell {
+  aspect-ratio: 1 / 1.05; border-radius: 8px; padding: 3px;
+  border: 1px solid rgba(148,163,184,0.22);
+  background: rgba(15, 23, 42, 0.88);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.14s, box-shadow 0.14s;
+}
+.pt-cell:hover { transform: translateY(-2px) scale(1.06); z-index: 2; box-shadow: var(--glow-cyan); border-color: var(--cyan); }
+.pt-cell.active { border: 2px solid var(--cyan); box-shadow: 0 0 16px rgba(0,229,255,0.5); }
+.pt-num { font-size: 0.62rem; color: var(--text-dim); line-height: 1; }
+.pt-sym { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
+.pt-name { font-size: 0.56rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; max-width: 100%; }
+.pt-nonmetal { background: rgba(0, 229, 255, 0.12); border-color: rgba(0, 229, 255, 0.35); }
+.pt-noble { background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.42); }
+.pt-alkali { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.38); }
+.pt-alkaline { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.38); }
+.pt-halogen { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.40); }
+.pt-metal { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.38); }
+.pt-metalloid { background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.38); }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(3, 6, 14, 0.78); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+  background: #0d1629; border: 1px solid var(--border-strong);
+  border-radius: 20px; padding: 18px; box-shadow: var(--shadow), var(--glow-cyan);
+}
+.aw-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 10px 0;
+}
+.aw-item {
+  background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25);
+  border-radius: 10px; padding: 8px; text-align: center;
+}
+.aw-item .sym { font-weight: 800; color: var(--cyan); font-size: 1rem; }
+.aw-item .val { font-size: 0.88rem; color: #f8fafc; font-weight: 700; }
+
+/* Search & Compare */
+.search-input {
+  width: 100%; padding: 11px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: rgba(8, 13, 26, 0.9);
+  color: var(--text); font-size: 0.92rem; outline: none; margin-bottom: 12px;
+}
+.search-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,229,255,0.2); }
+
+.compare-card {
+  background: rgba(13, 21, 38, 0.88); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; margin-bottom: 12px;
+}
+.compare-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;
+}
+@media (max-width: 560px) { .compare-grid { grid-template-columns: 1fr; } }
+.compare-col {
+  background: rgba(8, 13, 26, 0.72); border: 1px solid rgba(148,163,184,0.16);
+  border-radius: 10px; padding: 10px; font-size: 0.85rem; line-height: 1.55;
+}
+
+.stat-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;
+}
+.stat-box {
+  background: rgba(10, 17, 34, 0.85); border: 1px solid var(--border);
+  border-radius: 13px; padding: 12px; text-align: center;
+}
+.stat-val { font-size: 1.45rem; font-weight: 800; color: var(--cyan); }
+.stat-lbl { font-size: 0.74rem; color: var(--text-dim); margin-top: 2px; }
+
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+.subtab {
+  white-space: nowrap; padding: 8px 14px; border-radius: 11px;
+  border: 1px solid var(--border); background: rgba(13, 21, 38, 0.75);
+  color: var(--text-dim); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+}
+.subtab.active {
+  background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(16,185,129,0.2));
+  border-color: var(--cyan); color: #fff;
+}
+.empty-state {
+  text-align: center; padding: 36px 16px; color: var(--text-dim);
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-logo">🧪</div>
+    <div><span>ChemCore</span> Lab</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-sm btn-cyan" onclick="openAtomicModal()">⚛️ 原子量・定数</button>
+    <button class="btn btn-sm" onclick="reloadAllData(true)" title="GitHubの最新JSONを再読み込み">↻</button>
+  </div>
+</header>
+
+<main class="app-main" id="app-root">
+  <div class="panel empty-state">データベースを読み込み中...</div>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="cards" onclick="switchTab('cards')">
+    <span class="nav-icon">🃏</span><span>知識確認</span>
+  </button>
+  <button class="nav-item" data-tab="drill" onclick="switchTab('drill')">
+    <span class="nav-icon">🎯</span><span>小問演習</span>
+  </button>
+  <button class="nav-item" data-tab="exam" onclick="switchTab('exam')">
+    <span class="nav-icon">⏱️</span><span>30分模試</span>
+  </button>
+  <button class="nav-item" data-tab="lab" onclick="switchTab('lab')">
+    <span class="nav-icon">📖</span><span>辞書＆ラボ</span>
+  </button>
+</nav>
+
+<!-- Atomic Weight & Constants Modal -->
+<div class="modal-backdrop" id="atomic-modal" onclick="if(event.target===this) closeAtomicModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;color:var(--cyan);font-size:1.05rem;">⚛️ 原子量・共通テスト定数ボード</h3>
+      <button class="btn btn-sm" onclick="closeAtomicModal()">✕</button>
+    </div>
+    <div id="atomic-modal-body"></div>
+  </div>
+</div>
+
+<!-- Element Detail Modal -->
+<div class="modal-backdrop" id="element-modal" onclick="if(event.target===this) closeElementModal()">
+  <div class="modal-box" id="element-modal-body"></div>
+</div>
+
+<script>
+// =========================================================
+// ChemCore Lab Core Engine
+// =========================================================
+const STORAGE_KEY = 'chemcore_lab_state_v1';
+const CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
+const UNITS = ['すべて', '物質の構成', '物質の変化とmol', '酸と塩基', '酸化還元と電池'];
+
+const DEFAULT_AW = {
+  H: '1.0', He: '4.0', C: '12', N: '14', O: '16', Na: '23', Mg: '24', Al: '27',
+  Si: '28', P: '31', S: '32', Cl: '35.5', K: '39', Ca: '40', Mn: '55', Fe: '56',
+  Cu: '63.5', Zn: '65', Ag: '108', I: '127', Ba: '137'
+};
+
+let DB = { list: null, master: [], drill: [], exams: [] };
+
+let USER = loadUserState();
+function loadUserState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return {
+      mastered: saved.mastered || {},   // { id: true }
+      weakCards: saved.weakCards || {}, // { id: true }
+      drillDone: saved.drillDone || {}, // { id: 'ok' | 'ng' }
+      examHistory: saved.examHistory || [], // [{ examId, title, score, total, secUsed, date, tags: {} }]
+      missTags: saved.missTags || {}    // { '知識抜け': n, ... }
+    };
+  } catch {
+    return { mastered: {}, weakCards: {}, drillDone: {}, examHistory: [], missTags: {} };
+  }
+}
+function saveUserState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(USER));
+}
+
+// App View State
+let STATE = {
+  tab: 'cards',
+  // Cards
+  cardUnit: 'すべて',
+  cardLevel: 'すべて', // すべて | 基礎 | 満点 | 苦手
+  cardIdx: 0,
+  cardFlipped: false,
+  cardHistory: [],
+  // Drill
+  drillUnit: 'すべて',
+  drillType: 'すべて', // すべて | seigo | calc | visual | 苦手
+  drillLevel: 'すべて',
+  drillIdx: 0,
+  drillSelected: null,
+  drillHintStep: 0,
+  // Exam
+  activeExam: null,     // exam object
+  examFlatQs: [],       // flattened questions with section info
+  examQIdx: 0,
+  examAnswers: {},      // { mark_no: choiceIdx }
+  examFlags: {},        // { mark_no: true }
+  examRemaining: 1800,
+  examRunning: false,
+  examSubmitted: false,
+  examTimerId: null,
+  examMissTags: {},     // { mark_no: tag }
+  // Lab / Dictionary
+  labSub: 'dict',       // dict | pt | compare | redox
+  dictQuery: '',
+  dictUnit: 'すべて'
+};
+
+// =========================================================
+// Chemical Formula & Underline Formatter
+// =========================================================
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function formatChem(raw) {
+  if (raw === null || raw === undefined) return '';
+  let s = escapeHtml(String(raw));
+  // Safe bold **text**
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  // Underlined atom/formula: __C__ or __H2O2__
+  s = s.replace(/__([^_]+)__/g, '<u class="underline-atom">$1</u>');
+  // Arrows
+  s = s.replace(/-&gt;/g, ' → ').replace(/&lt;-&gt;/g, ' ⇄ ');
+  // Scientific notation 10^-3 or 10^5
+  s = s.replace(/10\^(-?\d+)/g, '10<sup>$1</sup>');
+  // Specific isotopes like 14C, 12C, 13C, 35Cl, 37Cl
+  s = s.replace(/\b(12|13|14)(C)\b/g, '<sup>$1</sup>$2');
+  s = s.replace(/\b(35|37)(Cl)\b/g, '<sup>$1</sup>$2');
+  // Explicit caret charges: SO4^2-, CO3^2-, Cr2O7^2-
+  s = s.replace(/([A-Za-z0-9\)])\^(\d*[+-])/g, '$1<sup>$2</sup>');
+  // Electrons: e- or 2e- or 5e-
+  s = s.replace(/(^|[^A-Za-z])(\d*e)(-)(?![A-Za-z0-9])/g, '$1$2<sup>$3</sup>');
+  // Trailing charges on ions: Al3+, Fe2+, O2-, MnO4-, NH4+, H+, OH-, Cl-, F-, Na+, K+, Ca2+, Mg2+, Cu2+, Zn2+, Ag+, I-, NO3-, HCO3-, HSO4-
+  s = s.replace(/([A-Z][a-z]?(?:[A-Z][a-z]?|\d|\)|\u003c\/u\u003e)*)(\d+[+-])(?![A-Za-z0-9])/g, '$1<sup>$2</sup>');
+  s = s.replace(/\b(H|Na|K|Ag|Li|NH4|OH|Cl|F|I|Br|NO3|MnO4|HCO3|HSO4|CH3COO)([+-])(?![A-Za-z0-9])/g, '$1<sup>$2</sup>');
+  // Units cm3, m3
+  s = s.replace(/\bcm3\b/g, 'cm<sup>3</sup>').replace(/\bm3\b/g, 'm<sup>3</sup>');
+  // Protect pH3 / electron shells (K2, L8, M8, N2) before subscripting
+  s = s.replace(/\bpH(\d+)/g, 'pH&#8203;$1');
+  s = s.replace(/\b([KLMN])(\d+)\b(?=\s*(?:[LMN]\d|）|\)|$|,))/g, '$1&#8203;$2');
+  // Subscripts inside formulas (e.g. H2O, (NH4)2HPO4, CaCO3, H2SO4)
+  s = s.replace(/([A-Z][a-z]?|\))(\d+)(?!\s*(?:℃|%|g|mL|L|mol|個|回|価|番|点|問|年|分))/g, '$1<sub>$2</sub>');
+  // Handle second subscript in chains like CH3COOH, C6H12O6, H2O2
+  s = s.replace(/(<\/sub>[A-Z][a-z]?)(\d+)/g, '$1<sub>$2</sub>');
+  // Line breaks
+  s = s.replace(/\n/g, '<br>');
+  return s;
+}
+
+// =========================================================
+// Dynamic SVG Graph Engine & Preset Experimental SVGs
+// =========================================================
+function renderGraphSVG(g) {
+  if (!g || !g.points || g.points.length < 2) return '';
+  const W = 440, H = 310;
+  const padL = 62, padR = 22, padT = 22, padB = 48;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const mapX = (x) => padL + ((x - g.xMin) / (g.xMax - g.xMin)) * plotW;
+  const mapY = (y) => padT + plotH - ((y - g.yMin) / (g.yMax - g.yMin)) * plotH;
+
+  let grid = '';
+  const xSub = g.xSub || 5;
+  const ySub = g.ySub || 5;
+  const xMinor = g.xStep / xSub;
+  const yMinor = g.yStep / ySub;
+
+  for (let x = g.xMin; x <= g.xMax + xMinor * 0.1; x += xMinor) {
+    const px = mapX(x);
+    const isMajor = Math.abs(((x - g.xMin) / g.xStep) - Math.round((x - g.xMin) / g.xStep)) < 0.05;
+    grid += `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT+plotH}" stroke="${isMajor ? 'rgba(56,189,248,0.42)' : 'rgba(56,189,248,0.14)'}" stroke-width="${isMajor ? 1.1 : 0.6}"/>`;
+    if (isMajor) {
+      const lbl = Number.isInteger(Number(x.toFixed(4))) ? Math.round(x) : Number(x.toFixed(3));
+      grid += `<text x="${px.toFixed(1)}" y="${padT+plotH+17}" fill="#94a3b8" font-size="11" text-anchor="middle">${lbl}</text>`;
+    }
+  }
+  for (let y = g.yMin; y <= g.yMax + yMinor * 0.1; y += yMinor) {
+    const py = mapY(y);
+    const isMajor = Math.abs(((y - g.yMin) / g.yStep) - Math.round((y - g.yMin) / g.yStep)) < 0.05;
+    grid += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL+plotW}" y2="${py.toFixed(1)}" stroke="${isMajor ? 'rgba(56,189,248,0.42)' : 'rgba(56,189,248,0.14)'}" stroke-width="${isMajor ? 1.1 : 0.6}"/>`;
+    if (isMajor) {
+      const lbl = Number.isInteger(Number(y.toFixed(4))) ? Math.round(y) : Number(y.toFixed(3));
+      grid += `<text x="${padL-8}" y="${(py+4).toFixed(1)}" fill="#94a3b8" font-size="11" text-anchor="end">${lbl}</text>`;
+    }
+  }
+
+  // Curve or Polyline path
+  const pts = g.points.map(([x, y]) => [mapX(x), mapY(y)]);
+  let pathD = '';
+  if (g.smooth && pts.length > 2) {
+    pathD = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
+      const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
+      const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+      pathD += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+  } else {
+    pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  }
+
+  return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="glowLine"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="rgba(6,10,19,0.7)" stroke="rgba(0,229,255,0.55)" stroke-width="1.3"/>
+        ${grid}
+        <path d="${pathD}" fill="none" stroke="#00e5ff" stroke-width="2.6" filter="url(#glowLine)" stroke-linecap="round"/>
+        <text x="${padL + plotW/2}" y="${H - 8}" fill="#cbd5e1" font-size="12" font-weight="700" text-anchor="middle">${escapeHtml(g.xLabel || '')}</text>
+        <text x="16" y="${padT + plotH/2}" fill="#cbd5e1" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(-90 16 ${padT + plotH/2})">${escapeHtml(g.yLabel || '')}</text>
+      </svg>
+      ${g.title ? `<div class="svg-caption">${formatChem(g.title)}</div>` : ''}
+    </div>`;
+}
+
+function renderPresetSVG(type, reveal = false) {
+  if (!type) return '';
+  if (type === 'molecular_shapes') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 155" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(75,65)">
+          <line x1="0" y1="0" x2="-36" y2="28" stroke="#94a3b8" stroke-width="4"/>
+          <line x1="0" y1="0" x2="36" y2="28" stroke="#94a3b8" stroke-width="4"/>
+          <circle cx="0" cy="0" r="19" fill="#0ea5e9" stroke="#7dd3fc" stroke-width="2"/>
+          <text x="0" y="5" fill="#060a13" font-size="13" font-weight="800" text-anchor="middle">O</text>
+          <circle cx="-36" cy="28" r="13" fill="#e2e8f0"/><text x="-36" y="33" fill="#060a13" font-size="11" font-weight="800" text-anchor="middle">H</text>
+          <circle cx="36" cy="28" r="13" fill="#e2e8f0"/><text x="36" y="33" fill="#060a13" font-size="11" font-weight="800" text-anchor="middle">H</text>
+          <text x="0" y="70" fill="#cbd5e1" font-size="12" font-weight="700" text-anchor="middle">水 H₂O${reveal ? '（折れ線・極性○）' : ''}</text>
+        </g>
+        <g transform="translate(230,65)">
+          <line x1="-46" y1="-4" x2="46" y2="-4" stroke="#94a3b8" stroke-width="3"/>
+          <line x1="-46" y1="4" x2="46" y2="4" stroke="#94a3b8" stroke-width="3"/>
+          <circle cx="0" cy="0" r="18" fill="#10b981" stroke="#6ee7b7" stroke-width="2"/>
+          <text x="0" y="5" fill="#060a13" font-size="13" font-weight="800" text-anchor="middle">C</text>
+          <circle cx="-48" cy="0" r="17" fill="#0ea5e9"/><text x="-48" y="5" fill="#060a13" font-size="12" font-weight="800" text-anchor="middle">O</text>
+          <circle cx="48" cy="0" r="17" fill="#0ea5e9"/><text x="48" y="5" fill="#060a13" font-size="12" font-weight="800" text-anchor="middle">O</text>
+          <text x="0" y="70" fill="#cbd5e1" font-size="12" font-weight="700" text-anchor="middle">二酸化炭素 CO₂${reveal ? '（直線・無極性×）' : ''}</text>
+        </g>
+        <g transform="translate(385,60)">
+          <line x1="0" y1="0" x2="-36" y2="30" stroke="#94a3b8" stroke-width="3.5"/>
+          <line x1="0" y1="0" x2="0" y2="38" stroke="#94a3b8" stroke-width="3.5"/>
+          <line x1="0" y1="0" x2="36" y2="30" stroke="#94a3b8" stroke-width="3.5"/>
+          <circle cx="0" cy="0" r="19" fill="#a855f7" stroke="#d8b4fe" stroke-width="2"/>
+          <text x="0" y="5" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">N</text>
+          <circle cx="-36" cy="30" r="12" fill="#e2e8f0"/><text x="-36" y="34" fill="#060a13" font-size="10" font-weight="800" text-anchor="middle">H</text>
+          <circle cx="0" cy="38" r="12" fill="#e2e8f0"/><text x="0" y="42" fill="#060a13" font-size="10" font-weight="800" text-anchor="middle">H</text>
+          <circle cx="36" cy="30" r="12" fill="#e2e8f0"/><text x="36" y="34" fill="#060a13" font-size="10" font-weight="800" text-anchor="middle">H</text>
+          <text x="0" y="75" fill="#cbd5e1" font-size="12" font-weight="700" text-anchor="middle">アンモニア NH₃${reveal ? '（三角錐・極性○）' : ''}</text>
+        </g>
+      </svg>
+      <div class="svg-caption">図1 分子の形の模式図</div>
+    </div>`;
+  }
+  if (type === 'distillation' || type === 'liebig_condenser') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="90" cy="135" r="36" fill="rgba(0,229,255,0.08)" stroke="#7dd3fc" stroke-width="2"/>
+        <path d="M56 142 Q90 135 124 142 A36 36 0 0 1 56 142 Z" fill="rgba(0,229,255,0.28)"/>
+        <circle cx="84" cy="158" r="3" fill="#fbbf24"/><circle cx="96" cy="160" r="3" fill="#fbbf24"/>
+        <rect x="81" y="64" width="18" height="36" fill="rgba(15,23,42,0.8)" stroke="#7dd3fc" stroke-width="2"/>
+        <line x1="90" y1="22" x2="90" y2="85" stroke="#f43f5e" stroke-width="2.5"/>
+        <circle cx="90" cy="86" r="4" fill="#f43f5e"/>
+        <text x="90" y="16" fill="${reveal ? '#fda4af' : '#cbd5e1'}" font-size="10" font-weight="700" text-anchor="middle">${reveal ? '温度計（球部は枝の位置！）' : '温度計'}</text>
+        <path d="M84 195 Q90 176 96 195 Z" fill="#f59e0b"/>
+        <rect x="78" y="195" width="24" height="14" rx="3" fill="#475569"/>
+        <text x="40" y="164" fill="#fbbf24" font-size="10" text-anchor="middle">沸騰石</text>
+        <text x="38" y="122" fill="#94a3b8" font-size="9.5" text-anchor="middle">枝付きフラスコ</text>
+        <line x1="99" y1="84" x2="342" y2="146" stroke="#7dd3fc" stroke-width="6"/>
+        <path d="M150 85 L312 126 L304 150 L142 109 Z" fill="rgba(16,185,129,0.2)" stroke="#34d399" stroke-width="2"/>
+        <text x="235" y="96" fill="#6ee7b7" font-size="11" font-weight="700" text-anchor="middle">リービッヒ冷却器</text>
+        <path d="M294 148 L286 172" stroke="#00e5ff" stroke-width="2.5"/>
+        <text x="284" y="186" fill="${reveal ? '#00e5ff' : '#94a3b8'}" font-size="10" font-weight="${reveal ? '800' : '400'}" text-anchor="middle">${reveal ? '冷却水 ↑（入口：下から！）' : '冷却水（下部口）'}</text>
+        <path d="M168 90 L176 66" stroke="#00e5ff" stroke-width="2.5"/>
+        <text x="190" y="58" fill="${reveal ? '#00e5ff' : '#94a3b8'}" font-size="10" font-weight="${reveal ? '800' : '400'}" text-anchor="middle">${reveal ? '冷却水 ↑（出口：上へ！）' : '冷却水（上部口）'}</text>
+        <path d="M342 146 Q358 150 360 164" fill="none" stroke="#7dd3fc" stroke-width="4"/>
+        <path d="M348 164 L372 164 L392 208 L328 208 Z" fill="rgba(0,229,255,0.12)" stroke="#7dd3fc" stroke-width="2"/>
+        <rect x="346" y="160" width="28" height="6" rx="2" fill="#94a3b8"/>
+        <text x="404" y="160" fill="${reveal ? '#fde68a' : '#cbd5e1'}" font-size="10" text-anchor="middle">${reveal ? 'アルミ箔（密閉×）' : 'アルミニウム箔'}</text>
+        <text x="360" y="218" fill="#94a3b8" font-size="10" text-anchor="middle">三角フラスコ</text>
+      </svg>
+      <div class="svg-caption">蒸留に使用する実験器具${reveal ? '（解説オーバーレイ表示中）' : ''}</div>
+    </div>`;
+  }
+  if (type.startsWith('titration_')) {
+    const isWeakAcid = type === 'titration_weak_acid';
+    const isWeakBase = type === 'titration_weak_base';
+    const pathD = isWeakAcid
+      ? 'M 60 202 Q 115 178 180 170 Q 198 164 200 105 Q 202 58 220 50 L 340 42'
+      : isWeakBase
+      ? 'M 60 228 L 185 220 Q 198 214 200 165 Q 202 108 220 96 L 340 86'
+      : 'M 60 230 L 188 222 Q 199 216 200 135 Q 201 54 214 48 L 340 42';
+    const eqY = isWeakAcid ? 114 : isWeakBase ? 166 : 138;
+    const eqTxt = isWeakAcid ? '中和点(塩基性 pH>7)' : isWeakBase ? '中和点(酸性 pH<7)' : '中和点(中性 pH=7)';
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 380 265" xmlns="http://www.w3.org/2000/svg">
+        <rect x="60" y="24" width="285" height="216" fill="rgba(6,10,19,0.75)" stroke="rgba(56,189,248,0.45)"/>
+        ${reveal ? `
+          <rect x="60" y="88" width="285" height="28" fill="rgba(244,63,94,0.18)"/>
+          <text x="340" y="106" fill="#fda4af" font-size="9.5" text-anchor="end">PP (8.0〜9.8)</text>
+          <rect x="60" y="172" width="285" height="22" fill="rgba(245,158,11,0.18)"/>
+          <text x="340" y="187" fill="#fde68a" font-size="9.5" text-anchor="end">MO (3.1〜4.4)</text>
+        ` : ''}
+        <line x1="60" y1="138" x2="345" y2="138" stroke="rgba(148,163,184,0.45)" stroke-dasharray="4 4"/>
+        <text x="52" y="142" fill="#94a3b8" font-size="11" text-anchor="end">7</text>
+        <text x="52" y="34" fill="#94a3b8" font-size="11" text-anchor="end">14</text>
+        <text x="52" y="240" fill="#94a3b8" font-size="11" text-anchor="end">0</text>
+        <path d="${pathD}" fill="none" stroke="#00e5ff" stroke-width="2.8"/>
+        <circle cx="200" cy="${eqY}" r="5" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+        ${reveal ? `<text x="208" y="${eqY - 6}" fill="#34d399" font-size="10.5" font-weight="700">${eqTxt}</text>` : `<text x="210" y="${eqY - 6}" fill="#cbd5e1" font-size="10">中和点</text>`}
+        <text x="202" y="258" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle">滴下量 (mL)</text>
+        <text x="18" y="135" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 18 135)">pH</text>
+      </svg>
+      <div class="svg-caption">中和滴定曲線${reveal ? '（指示薬の変色域オーバーレイ表示中）' : ''}</div>
+    </div>`;
+  }
+  if (type === 'battery_daniell') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+        <path d="M115 70 V26 H305 V70" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="210" cy="26" r="14" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+        <text x="210" y="30" fill="#fbbf24" font-size="11" font-weight="800" text-anchor="middle">V</text>
+        ${reveal ? `
+          <text x="158" y="20" fill="#00e5ff" font-size="11" font-weight="700" text-anchor="middle">e⁻ →</text>
+          <text x="262" y="20" fill="#00e5ff" font-size="11" font-weight="700" text-anchor="middle">e⁻ →</text>
+        ` : ''}
+        <rect x="55" y="90" width="310" height="110" rx="6" fill="rgba(14,165,233,0.10)" stroke="#7dd3fc" stroke-width="2"/>
+        <rect x="205" y="90" width="10" height="110" fill="rgba(245,158,11,0.35)" stroke="#fbbf24" stroke-dasharray="3 3"/>
+        <text x="210" y="214" fill="#fbbf24" font-size="10" text-anchor="middle">素焼き板</text>
+        <rect x="102" y="66" width="26" height="106" rx="3" fill="#94a3b8" stroke="#e2e8f0"/>
+        <text x="115" y="122" fill="#060a13" font-size="12" font-weight="800" text-anchor="middle">Zn</text>
+        ${reveal ? `<text x="115" y="58" fill="#fb7185" font-size="11" font-weight="700" text-anchor="middle">負極(-) 溶解</text>` : `<text x="115" y="58" fill="#cbd5e1" font-size="10.5" text-anchor="middle">亜鉛板</text>`}
+        <text x="130" y="190" fill="#cbd5e1" font-size="10" text-anchor="middle">ZnSO₄水溶液</text>
+        <rect x="292" y="66" width="26" height="106" rx="3" fill="#ea580c" stroke="#fdba74"/>
+        <text x="305" y="122" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">Cu</text>
+        ${reveal ? `<text x="305" y="58" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">正極(+) 析出</text>` : `<text x="305" y="58" fill="#cbd5e1" font-size="10.5" text-anchor="middle">銅板</text>`}
+        <text x="290" y="190" fill="#cbd5e1" font-size="10" text-anchor="middle">CuSO₄水溶液</text>
+        ${reveal ? `
+          <text x="210" y="130" fill="#a7f3d0" font-size="10" font-weight="700" text-anchor="middle">← SO₄²⁻</text>
+          <text x="210" y="152" fill="#bae6fd" font-size="10" font-weight="700" text-anchor="middle">Zn²⁺ →</text>
+        ` : ''}
+      </svg>
+      <div class="svg-caption">ダニエル電池の模式図${reveal ? '（電子・イオン移動オーバーレイ表示中）' : ''}</div>
+    </div>`;
+  }
+  if (type === 'heating_curve') {
+    return `
+    <div class="svg-wrap">
+      <svg viewBox="0 0 380 230" xmlns="http://www.w3.org/2000/svg">
+        <rect x="55" y="20" width="295" height="175" fill="rgba(6,10,19,0.75)" stroke="rgba(56,189,248,0.45)"/>
+        <polyline points="55,180 100,150 155,150 225,65 305,65 345,30" fill="none" stroke="#00e5ff" stroke-width="2.8"/>
+        ${reveal ? `
+          <text x="128" y="142" fill="#fbbf24" font-size="10.5" text-anchor="middle">融解(固体+液体)</text>
+          <text x="265" y="57" fill="#34d399" font-size="10.5" text-anchor="middle">沸騰(液体+気体)</text>
+        ` : ''}
+        <text x="48" y="154" fill="#94a3b8" font-size="10" text-anchor="end">0℃</text>
+        <text x="48" y="69" fill="#94a3b8" font-size="10" text-anchor="end">100℃</text>
+        <text x="202" y="216" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle">加えた熱量・加熱時間</text>
+        <text x="16" y="110" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 16 110)">温度(℃)</text>
+      </svg>
+      <div class="svg-caption">純物質（水）の加熱曲線</div>
+    </div>`;
+  }
+  return '';
+}
+
+// =========================================================
+// Periodic Table & Lab Reference Data (Built-in)
+// =========================================================
+const PT_ELEMENTS = [
+  { z:1, sym:'H', name:'水素', r:1, c:1, cls:'pt-nonmetal', aw:'1.0', shell:'K1', val:1, ion:'H+', note:'最も軽い気体。1族だが非金属元素で、アルカリ金属には含まれない！（超頻出トラップ）' },
+  { z:2, sym:'He', name:'ヘリウム', r:1, c:18, cls:'pt-noble', aw:'4.0', shell:'K2', val:0, ion:'なし', note:'最外殻電子は2個だが「価電子は0」。第1イオン化エネルギーが全元素中最大！単原子分子。' },
+  { z:3, sym:'Li', name:'リチウム', r:2, c:1, cls:'pt-alkali', aw:'6.9', shell:'K2 L1', val:1, ion:'Li+', note:'1族アルカリ金属。炎色反応は赤（深赤）。水と反応してH2を発生し塩基性を示す。' },
+  { z:4, sym:'Be', name:'ベリリウム', r:2, c:2, cls:'pt-alkaline', aw:'9.0', shell:'K2 L2', val:2, ion:'Be2+', note:'2族（新課程ではBe, Mgも含め2族全体をアルカリ土類金属と呼ぶ）。' },
+  { z:5, sym:'B', name:'ホウ素', r:2, c:13, cls:'pt-metalloid', aw:'10.8', shell:'K2 L3', val:3, ion:'—', note:'13族。単体は共有結合結晶に近い性質。' },
+  { z:6, sym:'C', name:'炭素', r:2, c:14, cls:'pt-nonmetal', aw:'12', shell:'K2 L4', val:4, ion:'—', note:'同素体（ダイヤ・黒鉛・フラーレン）と同位体（12C, 14C年代測定）の両方が超頻出！' },
+  { z:7, sym:'N', name:'窒素', r:2, c:15, cls:'pt-nonmetal', aw:'14', shell:'K2 L5', val:5, ion:'—', note:'N2は三重結合で極めて安定。肥料の三要素（N, P, K）の一つ。NH3は三角錐・極性分子・弱塩基。' },
+  { z:8, sym:'O', name:'酸素', r:2, c:16, cls:'pt-nonmetal', aw:'16', shell:'K2 L6', val:6, ion:'O2-', note:'同素体：O2とO3（オゾン）。化合物中の酸化数は原則-2だが、H2O2では-1！' },
+  { z:9, sym:'F', name:'フッ素', r:2, c:17, cls:'pt-halogen', aw:'19', shell:'K2 L7', val:7, ion:'F-', note:'電気陰性度が全元素中最大（約4.0）！17族ハロゲン。HFは水素結合により沸点が高い。' },
+  { z:10, sym:'Ne', name:'ネオン', r:2, c:18, cls:'pt-noble', aw:'20.2', shell:'K2 L8', val:0, ion:'なし', note:'希ガス（18族）。電子10個（Ne型）は O2-, F-, Na+, Mg2+, Al3+ と同じ電子配置！' },
+  { z:11, sym:'Na', name:'ナトリウム', r:3, c:1, cls:'pt-alkali', aw:'23', shell:'K2 L8 M1', val:1, ion:'Na+', note:'炎色反応は黄。灯油中に保存。常温の水と激しく反応してNaOHとH2を生成。' },
+  { z:12, sym:'Mg', name:'マグネシウム', r:3, c:2, cls:'pt-alkaline', aw:'24', shell:'K2 L8 M2', val:2, ion:'Mg2+', note:'熱水と反応してH2発生。イオン化エネルギーは同族下のCaより大きい（Caの方が陽イオンになりやすい）。' },
+  { z:13, sym:'Al', name:'アルミニウム', r:3, c:13, cls:'pt-metal', aw:'27', shell:'K2 L8 M3', val:3, ion:'Al3+', note:'両性金属（酸とも強塩基NaOHとも反応してH2発生）。Al3+はNe型電子配置。' },
+  { z:14, sym:'Si', name:'ケイ素', r:3, c:14, cls:'pt-metalloid', aw:'28', shell:'K2 L8 M4', val:4, ion:'—', note:'単体SiおよびSiO2（石英・水晶）はともに共有結合結晶で融点が非常に高い！' },
+  { z:15, sym:'P', name:'リン', r:3, c:15, cls:'pt-nonmetal', aw:'31', shell:'K2 L8 M5', val:5, ion:'—', note:'同素体：黄リン（P4・自然発火・水中保存・猛毒）と赤リン（マッチの側面）。肥料三要素。' },
+  { z:16, sym:'S', name:'硫黄', r:3, c:16, cls:'pt-nonmetal', aw:'32', shell:'K2 L8 M6', val:6, ion:'S2-', note:'同素体：斜方硫黄（常温で最安定）・単斜硫黄・ゴム状硫黄。酸化数：H2S(-2), SO2(+4), H2SO4(+6)。' },
+  { z:17, sym:'Cl', name:'塩素', r:3, c:17, cls:'pt-halogen', aw:'35.5', shell:'K2 L8 M7', val:7, ion:'Cl-', note:'黄緑色の有毒気体。Ag+と反応してAgClの白色沈殿。原子量35.5は35Cl(75%)と37Cl(25%)の相対質量の平均！' },
+  { z:18, sym:'Ar', name:'アルゴン', r:3, c:18, cls:'pt-noble', aw:'40', shell:'K2 L8 M8', val:0, ion:'なし', note:'空気中約0.93%（第3位、CO2より多い！）。Ar型18電子：S2-, Cl-, K+, Ca2+。' },
+  { z:19, sym:'K', name:'カリウム', r:4, c:1, cls:'pt-alkali', aw:'39', shell:'K2 L8 M8 N1', val:1, ion:'K+', note:'炎色反応は赤紫。イオン化傾向が非常に大きく、M殻が埋まる前にN殻へ電子が入る！' },
+  { z:20, sym:'Ca', name:'カルシウム', r:4, c:2, cls:'pt-alkaline', aw:'40', shell:'K2 L8 M8 N2', val:2, ion:'Ca2+', note:'炎色反応は橙赤。常温の水と反応してCa(OH)2とH2発生。CaCO3（石灰石）は難溶性。' }
+];
+
+const EXTRA_METALS = [
+  { z:25, sym:'Mn', name:'マンガン', aw:'55', shell:'遷移元素', val:'可変', ion:'Mn2+, MnO4-', note:'KMnO4（赤紫）は硫酸酸性下で最強クラスの酸化剤：Mn(+7)→Mn2+(+2・無色)で電子5個受容！' },
+  { z:26, sym:'Fe', name:'鉄', aw:'56', shell:'遷移元素', val:'可変', ion:'Fe2+, Fe3+', note:'Fe2+（淡緑）は還元剤としてFe3+（黄褐色）になる。高温水蒸気と反応。' },
+  { z:29, sym:'Cu', name:'銅', aw:'63.5', shell:'遷移元素', val:'可変', ion:'Cu2+', note:'炎色反応は青緑。イオン化傾向はHより小さく、希酸には溶けないが硝酸・熱濃硫酸には溶ける！' },
+  { z:30, sym:'Zn', name:'亜鉛', aw:'65', shell:'12族', val:2, ion:'Zn2+', note:'両性金属。ダニエル電池の負極（Zn -> Zn2+ + 2e-）。' },
+  { z:47, sym:'Ag', name:'銀', aw:'108', shell:'遷移元素', val:1, ion:'Ag+', note:'イオン化傾向小。AgCl（白沈殿）はCl-の検出に超頻出。' },
+  { z:56, sym:'Ba', name:'バリウム', aw:'137', shell:'2族', val:2, ion:'Ba2+', note:'炎色反応は黄緑。Ba(OH)2は強塩基。BaSO4は水に不溶（胃のX線造影剤）。' }
+];
+
+const COMPARE_PAIRS = [
+  {
+    title: '同素体 vs 同位体（アイソトープ）',
+    tag: '物質の構成',
+    aTitle: '同素体（S, C, O, P の単体）',
+    aBody: '同じ元素からなる**単体**で、原子の配列や結合様式が異なるもの。\n例：O2とO3、ダイヤと黒鉛。\n→ **化学的性質も物理的性質も異なる！**',
+    bTitle: '同位体（原子レベル）',
+    bBody: '**陽子数（原子番号）が同じ**で、**中性子数（質量数）が異なる**原子どうし。\n例：12C, 13C, 14C。\n→ 電子配置が同じなので**化学的性質はほぼ同じ！**'
+  },
+  {
+    title: '蒸留 vs 分留',
+    tag: '分離法',
+    aTitle: '蒸留',
+    aBody: '**不揮発性の溶質**が溶けた溶液（例：食塩水）を加熱して溶媒（水）を分離する操作。',
+    bTitle: '分留（分別蒸留）',
+    bBody: '**2種類以上の液体混合物**（例：水とエタノール、原油、液体空気）を沸点の差で分離する操作。'
+  },
+  {
+    title: '共有結合結晶 vs 分子結晶',
+    tag: '結晶',
+    aTitle: '共有結合結晶（C, Si, SiO2, SiC）',
+    aBody: '無数の原子が共有結合で網目状に結合。**融点が極めて高く硬い**。電気は通さない（**例外：黒鉛は○**）。',
+    bTitle: '分子結晶（ドライアイス CO2, 氷, I2）',
+    bBody: '独立した分子が弱い**分子間力**で集合。融点が低く昇華しやすい。状態変化で切れるのは分子間力のみ！'
+  },
+  {
+    title: 'イオン結晶 vs 金属結晶',
+    tag: '結晶',
+    aTitle: 'イオン結晶（NaCl, BaSO4等）',
+    aBody: '硬いが**もろい（へき開）**。電気伝導性は**固体×／融解液・水溶液○**。難溶性の塩（BaSO4, AgCl）に注意！',
+    bTitle: '金属結晶（Fe, Cu, Al等）',
+    bBody: '自由電子により**展性・延性**あり。電気・熱伝導性は**固体○／液体○**。金属光沢をもつ。'
+  },
+  {
+    title: '共洗いする器具 vs 濡れたままOKな器具',
+    tag: '中和滴定',
+    aTitle: '共洗い必須（濃度厳守）',
+    aBody: '**ホールピペット・ビュレット**。\n内壁に水滴があると溶液が薄まって mol 数がズレるため、使う溶液で共洗いする！',
+    bTitle: '純水で濡れたままOK（mol数厳守）',
+    bBody: '**コニカルビーカー・メスフラスコ**。\n純水が残っていても、中に入れる溶質の mol 数は変わらないため共洗い厳禁！'
+  },
+  {
+    title: '酸化剤 vs 還元剤（覚え方の一撃整理）',
+    tag: '酸化還元',
+    aTitle: '酸化剤（相手を酸化する）',
+    aBody: '自身は**還元される**（電子を**受け取る**・酸化数が**減少**）。\n代表：KMnO4, K2Cr2O7, Cl2, 濃HNO3',
+    bTitle: '還元剤（相手を還元する）',
+    bBody: '自身は**酸化される**（電子を**放出する**・酸化数が**増加**）。\n代表：(COOH)2, KI, H2S, Fe2+, 金属単体'
+  }
+];
+
+const REDOX_LIST = [
+  { role:'酸化剤', name:'過マンガン酸イオン（硫酸酸性）', eq:'MnO4- + 8 H+ + 5 e- -> Mn2+ + 4 H2O', color:'赤紫 → 無色', trap:'e- は5個！中和の硫酸はOKだが塩酸はCl2発生でNG' },
+  { role:'酸化剤', name:'二クロム酸イオン（硫酸酸性）', eq:'Cr2O7^2- + 14 H+ + 6 e- -> 2 Cr3+ + 7 H2O', color:'橙赤 → 緑色', trap:'Crが2個あるので e- は合計6個！' },
+  { role:'酸化剤', name:'過酸化水素（通常・相手がKIなど）', eq:'H2O2 + 2 H+ + 2 e- -> 2 H2O', color:'無色 → 無色', trap:'Oの酸化数は -1 → -2' },
+  { role:'酸化剤', name:'塩素', eq:'Cl2 + 2 e- -> 2 Cl-', color:'黄緑 → 無色', trap:'ハロゲンの酸化力：F2 > Cl2 > Br2 > I2' },
+  { role:'酸化剤', name:'濃硝酸 / 希硝酸', eq:'濃: HNO3 + H+ + e- -> NO2 + H2O / 希: HNO3 + 3 H+ + 3 e- -> NO + 2 H2O', color:'濃:赤褐色気体 / 希:無色気体', trap:'CuやAgも溶かす！' },
+  { role:'還元剤', name:'過酸化水素（相手がKMnO4など強酸化剤）', eq:'H2O2 -> O2 + 2 H+ + 2 e-', color:'O2気泡発生', trap:'Oの酸化数は -1 → 0（二面性の超頻出！）' },
+  { role:'還元剤', name:'シュウ酸', eq:'(COOH)2 -> 2 CO2 + 2 H+ + 2 e-', color:'CO2発生', trap:'酸化還元滴定の定番！e- は2個' },
+  { role:'還元剤', name:'ヨウ化物イオン（KI）', eq:'2 I- -> I2 + 2 e-', color:'無色 → 褐色（デンプンで青紫）', trap:'ヨウ素デンプン反応で検出' },
+  { role:'還元剤', name:'二酸化硫黄（通常は還元剤）', eq:'SO2 + 2 H2O -> SO4^2- + 4 H+ + 2 e-', color:'S(+4→+6)', trap:'H2Sが相手のときだけ酸化剤（SO2 + 2H2S -> 3S + 2H2O）！' },
+  { role:'還元剤', name:'硫化水素', eq:'H2S -> S + 2 H+ + 2 e-', color:'黄白色のS沈殿', trap:'S(-2→0)の強力還元剤' },
+  { role:'還元剤', name:'鉄(II)イオン', eq:'Fe2+ -> Fe3+ + e-', color:'淡緑 → 黄褐色', trap:'e- は1個' }
+];
+
+const KYOTE_TRAPS = [
+  '「標準状態の液体（水など）1 mol は 22.4 L」→ ×！22.4 L/mol は気体限定！',
+  '「同じ濃度・体積の塩酸と酢酸では、塩酸の方が中和に多くのNaOHが要る」→ ×！価数とmol数が同じなら同量！',
+  '「酸性塩（NaHCO3）の水溶液は酸性」→ ×！炭酸水素ナトリウム（重曹）は弱塩基性！',
+  '「イオン結晶はすべて水に溶けやすい／固体でも電気を通す」→ ×！BaSO4・AgClは難溶、固体では電気×！',
+  '「ドライアイスが昇華するとき共有結合が切れる」→ ×！切れるのは弱い分子間力！',
+  '「SiO2 は分子結晶」→ ×！共有結合結晶（ダイヤ・黒鉛・Si・SiO2・SiC）！',
+  '「コニカルビーカーやメスフラスコを共洗いする」→ ×！共洗いするのはホールピペットとビュレットだけ！',
+  '「リービッヒ冷却器の冷却水は上から下」→ ×！下から上へ流して水で満たす！',
+  '「H2O2 の酸素の酸化数は -2 ／ 常に酸化剤」→ ×！酸化数は -1 で、強い酸化剤相手なら還元剤にもなる！',
+  '「電子は電池の正極から負極へ流れる」→ ×！電子は負極→正極（電流はその逆）！'
+];
+
+// =========================================================
+// Data Loading (list.json -> master / drill / exam)
+// =========================================================
+async function reloadAllData(showToast = false) {
+  try {
+    const bust = `?t=${Date.now()}`;
+    const listRes = await fetch(`./data/list.json${bust}`);
+    if (!listRes.ok) throw new Error('data/list.json が見つかりません');
+    const list = await listRes.json();
+    DB.list = list;
+
+    const fetchArr = async (items) => {
+      const results = await Promise.all((items || []).map(async (entry) => {
+        try {
+          const r = await fetch(`./data/${entry.file}${bust}`);
+          return r.ok ? await r.json() : [];
+        } catch { return []; }
+      }));
+      return results.flat();
+    };
+
+    const [masters, drills, exams] = await Promise.all([
+      fetchArr(list.master),
+      fetchArr(list.drill),
+      fetchArr(list.exam)
+    ]);
+
+    DB.master = masters;
+    DB.drill = drills;
+    DB.exams = exams;
+
+    render();
+    if (showToast) {
+      alert(`最新データを同期しました！\n知識カード: ${DB.master.length}件 / 小問: ${DB.drill.length}問 / 模試: ${DB.exams.length}セット`);
+    }
+  } catch (err) {
+    document.getElementById('app-root').innerHTML = `
+      <div class="panel empty-state">
+        <div style="font-size:2rem;margin-bottom:8px;">⚠️</div>
+        <div style="font-weight:700;color:var(--rose);margin-bottom:6px;">データの読み込みに失敗しました</div>
+        <div style="font-size:0.84rem;">GitHub Pages またはローカルサーバー経由で開いてください。<br>(${escapeHtml(err.message)})</div>
+      </div>`;
+  }
+}
+
+// =========================================================
+// Navigation & Modals
+// =========================================================
+function switchTab(tab) {
+  STATE.tab = tab;
+  document.querySelectorAll('.nav-item').forEach((el) => {
+    el.classList.toggle('active', el.dataset.tab === tab);
+  });
+  render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function openAtomicModal() {
+  const awMap = (STATE.tab === 'exam' && STATE.activeExam && STATE.activeExam.atomic_weights)
+    ? STATE.activeExam.atomic_weights : DEFAULT_AW;
+  const isExamMode = STATE.tab === 'exam' && STATE.activeExam;
+
+  const awHtml = Object.entries(awMap).map(([sym, val]) => `
+    <div class="aw-item"><div class="sym">${sym}</div><div class="val mono">${val}</div></div>
+  `).join('');
+
+  document.getElementById('atomic-modal-body').innerHTML = `
+    <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:6px;">
+      ${isExamMode ? '📌 現在の模試で指定された原子量' : '📌 共通テスト頻出の原子量一覧'}
+    </div>
+    <div class="aw-grid">${awHtml}</div>
+    <div class="info-box box-cyan" style="margin-top:12px;">
+      <div class="info-box-title">必須定数・基準値</div>
+      <div>• アボガドロ定数：<b class="mono">6.0 × 10<sup>23</sup> /mol</b></div>
+      <div>• 標準状態気体(0℃, 1.013×10<sup>5</sup>Pa)：<b class="mono">22.4 L/mol</b>（気体のみ！）</div>
+      <div>• 水のイオン積(25℃)：<b class="mono">Kw = [H<sup>+</sup>][OH<sup>-</sup>] = 1.0 × 10<sup>-14</sup> (mol/L)<sup>2</sup></b></div>
+      <div>• 指示薬：<b>MO</b>(赤 3.1〜4.4 黄) ／ <b>PP</b>(無 8.0〜9.8 赤)</div>
+    </div>
+  `;
+  document.getElementById('atomic-modal').classList.add('open');
+}
+function closeAtomicModal() { document.getElementById('atomic-modal').classList.remove('open'); }
+
+function openElementModal(z) {
+  const el = [...PT_ELEMENTS, ...EXTRA_METALS].find((x) => x.z === z);
+  if (!el) return;
+  document.getElementById('element-modal-body').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:52px;height:52px;border-radius:14px;background:rgba(0,229,255,0.16);border:1px solid var(--cyan);display:grid;place-items:center;font-size:1.5rem;font-weight:800;color:var(--cyan);">${el.sym}</div>
+        <div>
+          <div style="font-size:0.76rem;color:var(--text-dim);">原子番号 ${el.z} ／ 原子量 ${el.aw}</div>
+          <div style="font-size:1.25rem;font-weight:800;">${el.name}</div>
+        </div>
+      </div>
+      <button class="btn btn-sm" onclick="closeElementModal()">✕</button>
+    </div>
+    <div class="stat-grid" style="margin-top:14px;">
+      <div class="stat-box"><div class="stat-val mono" style="font-size:1.05rem;">${el.shell}</div><div class="stat-lbl">電子配置</div></div>
+      <div class="stat-box"><div class="stat-val mono" style="font-size:1.05rem;">${el.val}</div><div class="stat-lbl">価電子数</div></div>
+      <div class="stat-box"><div class="stat-val mono" style="font-size:1.05rem;">${formatChem(el.ion)}</div><div class="stat-lbl">主なイオン</div></div>
+    </div>
+    <div class="info-box box-emerald" style="margin-top:12px;">
+      <div class="info-box-title">🧪 共テ最頻出ポイント</div>
+      <div>${formatChem(el.note)}</div>
+    </div>
+  `;
+  document.getElementById('element-modal').classList.add('open');
+}
+function closeElementModal() { document.getElementById('element-modal').classList.remove('open'); }
+
+// =========================================================
+// TAB 1: Knowledge Cards (Swipe + Undo + Level Filter)
+// =========================================================
+function getFilteredCards() {
+  return DB.master.filter((c) => {
+    if (STATE.cardUnit !== 'すべて' && c.unit !== STATE.cardUnit) return false;
+    if (STATE.cardLevel === '基礎' && c.level !== '基礎') return false;
+    if (STATE.cardLevel === '満点' && c.level !== '満点') return false;
+    if (STATE.cardLevel === '苦手' && !USER.weakCards[c.id]) return false;
+    return true;
+  });
+}
+
+function renderCardsTab() {
+  const list = getFilteredCards();
+  if (STATE.cardIdx >= list.length) STATE.cardIdx = 0;
+  const totalAll = DB.master.length;
+  const masteredCount = DB.master.filter((c) => USER.mastered[c.id]).length;
+  const pct = totalAll ? Math.round((masteredCount / totalAll) * 100) : 0;
+
+  let cardArea = '';
+  if (list.length === 0) {
+    cardArea = `<div class="panel empty-state">該当するカードがありません。フィルタを切り替えてみてね！</div>`;
+  } else {
+    const c = list[STATE.cardIdx];
+    const isMastered = !!USER.mastered[c.id];
+    const isWeak = !!USER.weakCards[c.id];
+    cardArea = `
+      <div class="flash-stage">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.8rem;color:var(--text-dim);">
+          <span>Card <b class="mono" style="color:var(--cyan);">${STATE.cardIdx + 1}</b> / ${list.length}</span>
+          <span>右スワイプ: 覚えた ／ 左: もう一回</span>
+        </div>
+        <div class="flash-card" id="swipe-card" onclick="toggleCardFlip()">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="badge b-cyan">${escapeHtml(c.unit)}</span>
+                <span class="badge ${c.level === '満点' ? 'b-purple' : 'b-emerald'}">${c.level === '満点' ? '🔥 満点・罠' : '📘 基礎体系'}</span>
+                ${c.sub_unit ? `<span class="badge" style="border-color:var(--border);color:var(--text-dim);">${escapeHtml(c.sub_unit)}</span>` : ''}
+              </div>
+              <div style="font-size:0.76rem;">
+                ${isMastered ? '<span class="badge b-emerald">✓ 習得済</span>' : ''}
+                ${isWeak ? '<span class="badge b-rose">⚠ 要復習</span>' : ''}
+              </div>
+            </div>
+            <div class="flash-term">${formatChem(c.term)}</div>
+            ${c.formula ? `<div class="flash-formula mono">${formatChem(c.formula)}</div>` : ''}
+          </div>
+
+          ${!STATE.cardFlipped ? `
+            <div style="text-align:center;padding:28px 0 10px;color:var(--text-dim);font-size:0.86rem;">
+              <div style="font-size:1.4rem;margin-bottom:6px;opacity:0.7;">👆</div>
+              タップして原理・因果・共テの罠を表示
+            </div>
+          ` : `
+            <div style="margin-top:12px;">
+              <div class="info-box box-cyan">
+                <div class="info-box-title">📘 本質・定義</div>
+                <div>${formatChem(c.summary_card)}</div>
+              </div>
+              ${c.micro_macro ? `
+                <div class="info-box box-emerald">
+                  <div class="info-box-title">🔬 ミクロ → マクロ因果</div>
+                  <div>${formatChem(c.micro_macro)}</div>
+                </div>` : ''}
+              ${c.kyote_trap ? `
+                <div class="info-box box-rose">
+                  <div class="info-box-title">⚡ 共テの罠・ひっかけ</div>
+                  <div>${formatChem(c.kyote_trap)}</div>
+                </div>` : ''}
+              ${c.compare_pair ? `
+                <div class="info-box box-amber">
+                  <div class="info-box-title">⚖️ 紛らわしいペア比較</div>
+                  <div>${formatChem(c.compare_pair)}</div>
+                </div>` : ''}
+            </div>
+          `}
+        </div>
+
+        <div class="flash-controls">
+          <button class="btn" onclick="undoCard()" ${STATE.cardHistory.length === 0 ? 'disabled style="opacity:0.45;"' : ''}>↩ 戻る</button>
+          <button class="btn btn-rose" onclick="judgeCard(false)">✕ もう一回</button>
+          <button class="btn btn-emerald" onclick="judgeCard(true)">✓ 覚えた！</button>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="panel" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-weight:800;font-size:0.95rem;">🃏 知識確認マスター</div>
+        <div class="mono" style="font-size:0.82rem;color:var(--emerald);">習得率 ${pct}% (${masteredCount}/${totalAll})</div>
+      </div>
+      <div class="progress-track" style="margin-bottom:12px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+      <div class="chip-row">
+        ${UNITS.map((u) => `<button class="chip ${STATE.cardUnit===u?'active':''}" onclick="setCardFilter('unit','${u}')">${u}</button>`).join('')}
+      </div>
+      <div class="chip-row" style="margin-bottom:0;">
+        ${['すべて','基礎','満点','苦手'].map((lv) => `<button class="chip ${STATE.cardLevel===lv?'active':''}" onclick="setCardFilter('level','${lv}')">${lv==='基礎'?'📘 基礎から体系':lv==='満点'?'🔥 満点・罠つぶし':lv==='苦手'?'⚠ 苦手のみ':'すべて'}</button>`).join('')}
+      </div>
+    </div>
+    ${cardArea}
+  `;
+}
+
+function setCardFilter(kind, val) {
+  if (kind === 'unit') STATE.cardUnit = val;
+  if (kind === 'level') STATE.cardLevel = val;
+  STATE.cardIdx = 0; STATE.cardFlipped = false; STATE.cardHistory = [];
+  render();
+}
+function toggleCardFlip() { STATE.cardFlipped = !STATE.cardFlipped; render(); }
+
+function judgeCard(ok) {
+  const list = getFilteredCards();
+  if (!list.length) return;
+  const c = list[STATE.cardIdx];
+  STATE.cardHistory.push({
+    idx: STATE.cardIdx,
+    id: c.id,
+    prevMastered: !!USER.mastered[c.id],
+    prevWeak: !!USER.weakCards[c.id]
+  });
+  if (ok) { USER.mastered[c.id] = true; delete USER.weakCards[c.id]; }
+  else { USER.weakCards[c.id] = true; delete USER.mastered[c.id]; }
+  saveUserState();
+  STATE.cardFlipped = false;
+  STATE.cardIdx = (STATE.cardIdx + 1) % list.length;
+  render();
+}
+
+function undoCard() {
+  const last = STATE.cardHistory.pop();
+  if (!last) return;
+  if (last.prevMastered) USER.mastered[last.id] = true; else delete USER.mastered[last.id];
+  if (last.prevWeak) USER.weakCards[last.id] = true; else delete USER.weakCards[last.id];
+  saveUserState();
+  STATE.cardIdx = last.idx;
+  STATE.cardFlipped = false;
+  render();
+}
+
+function bindSwipeGesture() {
+  const card = document.getElementById('swipe-card');
+  if (!card) return;
+  let startX = 0, dx = 0, dragging = false;
+  card.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX; dx = 0; dragging = true;
+    card.style.transition = 'none';
+  }, { passive: true });
+  card.addEventListener('touchmove', (e) => {
+    if (!dragging) return;
+    dx = e.touches[0].clientX - startX;
+    card.style.transform = `translateX(${dx}px) rotate(${dx * 0.04}deg)`;
+    card.classList.toggle('swiping-right', dx > 55);
+    card.classList.toggle('swiping-left', dx < -55);
+  }, { passive: true });
+  card.addEventListener('touchend', () => {
+    if (!dragging) return;
+    dragging = false;
+    card.style.transition = 'transform 0.22s ease';
+    if (dx > 85) { judgeCard(true); return; }
+    if (dx < -85) { judgeCard(false); return; }
+    card.style.transform = '';
+    card.classList.remove('swiping-right', 'swiping-left');
+  });
+}
+
+// =========================================================
+// TAB 2: Drill Mode (Seigo Buster / Calc Step Hints / SVG)
+// =========================================================
+function getFilteredDrills() {
+  return DB.drill.filter((q) => {
+    if (STATE.drillUnit !== 'すべて' && q.unit !== STATE.drillUnit) return false;
+    if (STATE.drillType === '苦手' && USER.drillDone[q.id] !== 'ng') return false;
+    if (['seigo','calc','visual'].includes(STATE.drillType) && q.type !== STATE.drillType) return false;
+    if (STATE.drillLevel !== 'すべて' && q.level !== STATE.drillLevel) return false;
+    return true;
+  });
+}
+
+function renderDrillTab() {
+  const list = getFilteredDrills();
+  if (STATE.drillIdx >= list.length) STATE.drillIdx = 0;
+  const doneOk = Object.values(USER.drillDone).filter((v) => v === 'ok').length;
+
+  let body = '';
+  if (!list.length) {
+    body = `<div class="panel empty-state">条件に合う小問がありません。フィルタを「すべて」に戻してみてね！</div>`;
+  } else {
+    const q = list[STATE.drillIdx];
+    const answered = STATE.drillSelected !== null;
+    const hasVisual = !!(q.svg_type || q.graph_data || q.table_data);
+
+    // Calc stepped hints (mobile one-hand friendly!)
+    let hintHtml = '';
+    if (q.formula_steps && q.formula_steps.length > 0 && !answered) {
+      const shownSteps = q.formula_steps.slice(0, STATE.drillHintStep).map((st) => `
+        <div class="info-box box-amber" style="margin-top:7px;">${formatChem(st)}</div>
+      `).join('');
+      const hasMore = STATE.drillHintStep < q.formula_steps.length;
+      hintHtml = `
+        <div style="margin-top:12px;">
+          <button class="btn btn-sm btn-amber" onclick="nextDrillHint()" ${!hasMore ? 'disabled style="opacity:0.5;"' : ''}>
+            💡 片手・段階ヒント (${STATE.drillHintStep}/${q.formula_steps.length})
+          </button>
+          ${shownSteps}
+        </div>`;
+    }
+
+    const choicesHtml = q.choices.map((ch, idx) => {
+      let cls = '';
+      if (answered) {
+        if (idx === q.answer_index) cls = 'correct';
+        else if (idx === STATE.drillSelected) cls = 'wrong';
+      }
+      return `
+        <button class="choice-btn ${cls}" onclick="selectDrillChoice(${idx})" ${answered ? 'disabled' : ''}>
+          <span class="choice-num">${idx + 1}</span>
+          <span>${formatChem(ch)}</span>
+        </button>`;
+    }).join('');
+
+    const expHtml = answered ? `
+      <div style="margin-top:14px;">
+        <div style="font-weight:800;font-size:1rem;color:${STATE.drillSelected === q.answer_index ? 'var(--emerald)' : 'var(--rose)'};margin-bottom:8px;">
+          ${STATE.drillSelected === q.answer_index ? '✅ 正解！ナイス！' : `❌ 不正解（正解：${CIRCLED[q.answer_index]}）`}
+        </div>
+        ${q.wrong_spot ? `
+          <div class="info-box box-rose">
+            <div class="info-box-title">🔍 正誤バスター（誤りの急所）</div>
+            <div>${formatChem(q.wrong_spot)}</div>
+          </div>` : ''}
+        <div class="info-box box-cyan">
+          <div class="info-box-title">📘 正攻法解説（基礎から原理理解）</div>
+          <div>${formatChem(q.explanation_basic)}</div>
+        </div>
+        ${q.explanation_fast ? `
+          <div class="info-box box-emerald">
+            <div class="info-box-title">⚡ 共テ最速ショートカット（満点・時短ワザ）</div>
+            <div>${formatChem(q.explanation_fast)}</div>
+          </div>` : ''}
+      </div>` : '';
+
+    const leftPane = hasVisual ? `
+      <div class="panel split-left">
+        ${q.svg_type ? renderPresetSVG(q.svg_type, answered) : ''}
+        ${q.graph_data ? renderGraphSVG(q.graph_data) : ''}
+        ${renderDataTable(q.table_data)}
+      </div>` : '';
+
+    const rightPane = `
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge b-cyan">${escapeHtml(q.unit)}</span>
+            <span class="badge ${q.type==='calc'?'b-amber':q.type==='visual'?'b-purple':'b-rose'}">
+              ${q.type==='calc'?'🧮 計算ドリル':q.type==='visual'?'📊 SVG図表':'🔍 正誤バスター'}
+            </span>
+            <span class="badge ${q.level==='満点'?'b-purple':'b-emerald'}">${escapeHtml(q.level)}</span>
+          </div>
+          <span class="mono" style="font-size:0.82rem;color:var(--text-dim);">Q ${STATE.drillIdx+1} / ${list.length}</span>
+        </div>
+        <div style="font-size:0.98rem;line-height:1.7;font-weight:500;">${formatChem(q.question)}</div>
+        ${hintHtml}
+        <div class="choice-list">${choicesHtml}</div>
+        ${expHtml}
+        <div style="display:flex;justify-content:space-between;margin-top:16px;">
+          <button class="btn" onclick="moveDrill(-1)">← 前の問題</button>
+          <button class="btn btn-cyan" onclick="moveDrill(1)">次の問題 →</button>
+        </div>
+      </div>`;
+
+    body = `<div class="split-layout ${hasVisual ? 'has-split' : ''}">${leftPane}${rightPane}</div>`;
+  }
+
+  return `
+    <div class="panel" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-weight:800;font-size:0.95rem;">🎯 小問演習トレーニング</div>
+        <div class="mono" style="font-size:0.82rem;color:var(--cyan);">正解済 ${doneOk} / ${DB.drill.length}問</div>
+      </div>
+      <div class="chip-row">
+        ${[
+          ['すべて','すべて'], ['seigo','🔍 正誤バスター'], ['calc','🧮 計算ドリル'], ['visual','📊 SVG図表'], ['苦手','⚠ ミス問のみ']
+        ].map(([k, lbl]) => `<button class="chip ${STATE.drillType===k?'active':''}" onclick="setDrillFilter('type','${k}')">${lbl}</button>`).join('')}
+      </div>
+      <div class="chip-row" style="margin-bottom:0;">
+        ${UNITS.map((u) => `<button class="chip ${STATE.drillUnit===u?'active':''}" onclick="setDrillFilter('unit','${u}')">${u}</button>`).join('')}
+      </div>
+    </div>
+    ${body}
+  `;
+}
+
+function setDrillFilter(kind, val) {
+  if (kind === 'unit') STATE.drillUnit = val;
+  if (kind === 'type') STATE.drillType = val;
+  STATE.drillIdx = 0; STATE.drillSelected = null; STATE.drillHintStep = 0;
+  render();
+}
+function nextDrillHint() { STATE.drillHintStep++; render(); }
+function selectDrillChoice(idx) {
+  const list = getFilteredDrills();
+  const q = list[STATE.drillIdx];
+  STATE.drillSelected = idx;
+  USER.drillDone[q.id] = (idx === q.answer_index) ? 'ok' : 'ng';
+  saveUserState();
+  render();
+}
+function moveDrill(delta) {
+  const list = getFilteredDrills();
+  if (!list.length) return;
+  STATE.drillIdx = (STATE.drillIdx + delta + list.length) % list.length;
+  STATE.drillSelected = null; STATE.drillHintStep = 0;
+  render();
+}
+
+// =========================================================
+// TAB 3: 30-Min Kyote Mock Exam (iPad Split + Mark 101-116)
+// =========================================================
+function renderDataTable(td) {
+  if (!td || !td.headers) return '';
+  return `
+    <table class="q-table">
+      <thead><tr>${td.headers.map((h) => `<th>${formatChem(h)}</th>`).join('')}</tr></thead>
+      <tbody>${td.rows.map((r) => `<tr>${r.map((c) => `<td>${formatChem(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table>`;
+}
+
+function startExam(examIndex) {
+  const ex = DB.exams[examIndex];
+  if (!ex) return;
+  stopExamTimer();
+  const flat = [];
+  ex.sections.forEach((sec, sIdx) => {
+    sec.questions.forEach((q) => {
+      flat.push({ ...q, section_title: sec.section_title, section_points: sec.section_points, recommended_min: sec.recommended_min, lead_text: sec.lead_text, section_idx: sIdx });
+    });
+  });
+  STATE.activeExam = ex;
+  STATE.examFlatQs = flat;
+  STATE.examQIdx = 0;
+  STATE.examAnswers = {};
+  STATE.examFlags = {};
+  STATE.examMissTags = {};
+  STATE.examRemaining = (ex.time_limit_min || 30) * 60;
+  STATE.examSubmitted = false;
+  STATE.examRunning = true;
+  startExamTimer();
+  render();
+}
+
+function startExamTimer() {
+  stopExamTimer();
+  STATE.examTimerId = setInterval(() => {
+    if (!STATE.examRunning || STATE.examSubmitted) return;
+    if (STATE.examRemaining > 0) {
+      STATE.examRemaining--;
+      const el = document.getElementById('exam-timer-val');
+      if (el) {
+        el.textContent = formatSec(STATE.examRemaining);
+        el.className = 'timer-display mono ' + (STATE.examRemaining <= 180 ? 'danger' : STATE.examRemaining <= 480 ? 'warn' : '');
+      }
+    } else {
+      submitExam(true);
+    }
+  }, 1000);
+}
+function stopExamTimer() {
+  if (STATE.examTimerId) { clearInterval(STATE.examTimerId); STATE.examTimerId = null; }
+}
+function toggleExamPause() { STATE.examRunning = !STATE.examRunning; render(); }
+function exitExam() {
+  if (!STATE.examSubmitted && !confirm('模試を中断して一覧に戻りますか？')) return;
+  stopExamTimer();
+  STATE.activeExam = null;
+  render();
+}
+function formatSec(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function selectExamChoice(markNo, cIdx) {
+  if (STATE.examSubmitted) return;
+  STATE.examAnswers[markNo] = cIdx;
+  render();
+}
+function toggleExamFlag(markNo) {
+  if (STATE.examFlags[markNo]) delete STATE.examFlags[markNo];
+  else STATE.examFlags[markNo] = true;
+  render();
+}
+
+function submitExam(auto = false) {
+  if (!auto) {
+    const unanswered = STATE.examFlatQs.filter((q) => STATE.examAnswers[q.mark_no] === undefined).length;
+    const msg = unanswered > 0 ? `未解答が ${unanswered} 問あります。採点しますか？` : '解答を終了して採点しますか？';
+    if (!confirm(msg)) return;
+  }
+  stopExamTimer();
+  STATE.examSubmitted = true;
+  STATE.examRunning = false;
+
+  let score = 0;
+  STATE.examFlatQs.forEach((q) => {
+    if (STATE.examAnswers[q.mark_no] === q.answer_index) score += (q.points || 0);
+  });
+  const totalSec = (STATE.activeExam.time_limit_min || 30) * 60;
+  USER.examHistory.unshift({
+    examId: STATE.activeExam.id,
+    title: STATE.activeExam.title,
+    score,
+    total: STATE.activeExam.total_points || 50,
+    secUsed: totalSec - STATE.examRemaining,
+    date: new Date().toLocaleDateString('ja-JP')
+  });
+  USER.examHistory = USER.examHistory.slice(0, 20);
+  saveUserState();
+  render();
+}
+
+function tagExamMiss(markNo, tag) {
+  const prev = STATE.examMissTags[markNo];
+  if (prev && USER.missTags[prev]) USER.missTags[prev] = Math.max(0, USER.missTags[prev] - 1);
+  if (prev === tag) {
+    delete STATE.examMissTags[markNo];
+  } else {
+    STATE.examMissTags[markNo] = tag;
+    USER.missTags[tag] = (USER.missTags[tag] || 0) + 1;
+  }
+  saveUserState();
+  render();
+}
+
+function renderExamTab() {
+  if (!STATE.activeExam) {
+    const missEntries = Object.entries(USER.missTags).filter(([,v]) => v > 0);
+    return `
+      <div class="panel">
+        <div style="font-weight:800;font-size:1.05rem;margin-bottom:6px;">⏱️ 30分ガチ共テ模試（本番シミュレーション）</div>
+        <div style="font-size:0.84rem;color:var(--text-dim);line-height:1.6;">
+          本番仕様のマーク番号（101〜116）・50点満点・30分カウントダウン。iPad横画面では左に資料＆方眼グラフを固定、右に設問＆マーク表の2画面コックピットで解けます！
+        </div>
+      </div>
+
+      ${DB.exams.map((ex, idx) => {
+        const qCount = ex.sections.reduce((acc, s) => acc + s.questions.length, 0);
+        const hist = USER.examHistory.filter((h) => h.examId === ex.id);
+        const best = hist.length ? Math.max(...hist.map((h) => h.score)) : null;
+        return `
+          <div class="panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="display:flex;gap:6px;margin-bottom:6px;">
+                <span class="badge b-cyan">${ex.time_limit_min || 30}分</span>
+                <span class="badge b-emerald">${ex.total_points || 50}点満点 / 全${qCount}問</span>
+                ${best !== null ? `<span class="badge b-amber">最高 ${best}点</span>` : ''}
+              </div>
+              <div style="font-size:1.05rem;font-weight:800;">${escapeHtml(ex.title)}</div>
+              <div style="font-size:0.78rem;color:var(--text-dim);margin-top:4px;">
+                ${ex.sections.map((s) => `${s.section_title}(${s.section_points}点)`).join(' ／ ')}
+              </div>
+            </div>
+            <button class="btn btn-cyan" onclick="startExam(${idx})">▶ 模試スタート</button>
+          </div>`;
+      }).join('')}
+
+      ${missEntries.length > 0 || USER.examHistory.length > 0 ? `
+        <div class="panel">
+          <div style="font-weight:800;font-size:0.95rem;margin-bottom:10px;">📊 あなたの模試戦績＆失点パターン分析</div>
+          ${missEntries.length > 0 ? `
+            <div style="margin-bottom:12px;">
+              <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:6px;">失点原因タグ累計：</div>
+              <div class="chip-row" style="margin-bottom:0;">
+                ${missEntries.map(([k,v]) => `<span class="badge b-rose">${k}: ${v}回</span>`).join('')}
+              </div>
+            </div>` : ''}
+          ${USER.examHistory.slice(0,5).map((h) => `
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">
+              <span>${escapeHtml(h.title)} <span style="color:var(--text-muted);">(${h.date})</span></span>
+              <span class="mono" style="color:var(--cyan);font-weight:800;">${h.score}/${h.total}点 (${formatSec(h.secUsed)})</span>
+            </div>`).join('')}
+        </div>` : ''}
+    `;
+  }
+
+  // Active Exam Screen
+  const ex = STATE.activeExam;
+  const q = STATE.examFlatQs[STATE.examQIdx];
+  const userAns = STATE.examAnswers[q.mark_no];
+  const sub = STATE.examSubmitted;
+
+  // Score banner if submitted
+  let scoreBanner = '';
+  if (sub) {
+    let score = 0, sec1 = 0, sec2 = 0;
+    STATE.examFlatQs.forEach((item) => {
+      if (STATE.examAnswers[item.mark_no] === item.answer_index) {
+        score += item.points;
+        if (item.section_idx === 0) sec1 += item.points; else sec2 += item.points;
+      }
+    });
+    const used = (ex.time_limit_min * 60) - STATE.examRemaining;
+    scoreBanner = `
+      <div class="panel" style="border-color:var(--emerald);margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-size:0.78rem;color:var(--emerald);font-weight:700;">EXAM RESULT</div>
+            <div style="font-size:1.75rem;font-weight:900;color:#fff;" class="mono">${score} <span style="font-size:1rem;color:var(--text-dim);">/ ${ex.total_points} 点</span></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="badge b-cyan">第1問: ${sec1}点</span>
+            <span class="badge b-purple">第2問: ${sec2}点</span>
+            <span class="badge b-amber">所要: ${formatSec(used)}</span>
+          </div>
+          <button class="btn btn-sm" onclick="exitExam()">一覧へ戻る</button>
+        </div>
+      </div>`;
+  }
+
+  // Choices (Normal vs Matrix Table)
+  let choicesHtml = '';
+  if (q.choice_headers && q.choice_headers.length > 0) {
+    choicesHtml = `
+      <table class="matrix-table">
+        <thead><tr><th>番号</th>${q.choice_headers.map((h) => `<th>${formatChem(h)}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${q.choices.map((rowStr, idx) => {
+            const cells = rowStr.split('|').map((x) => x.trim());
+            let cls = '';
+            if (sub) {
+              if (idx === q.answer_index) cls = 'correct';
+              else if (idx === userAns) cls = 'wrong';
+            } else if (idx === userAns) {
+              cls = 'selected';
+            }
+            return `<tr class="matrix-row ${cls}" onclick="selectExamChoice(${q.mark_no}, ${idx})">
+              <td>${CIRCLED[idx] || (idx+1)}</td>
+              ${cells.map((c) => `<td>${formatChem(c)}</td>`).join('')}
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+  } else {
+    choicesHtml = `<div class="choice-list">${q.choices.map((ch, idx) => {
+      let cls = '';
+      if (sub) {
+        if (idx === q.answer_index) cls = 'correct';
+        else if (idx === userAns) cls = 'wrong';
+      } else if (idx === userAns) {
+        cls = 'selected';
+      }
+      return `<button class="choice-btn ${cls}" onclick="selectExamChoice(${q.mark_no}, ${idx})">
+        <span class="choice-num">${idx + 1}</span>
+        <span>${formatChem(ch)}</span>
+      </button>`;
+    }).join('')}</div>`;
+  }
+
+  // Review & Miss-Cause Tagging after submission
+  let reviewHtml = '';
+  if (sub) {
+    const isOk = userAns === q.answer_index;
+    const curTag = STATE.examMissTags[q.mark_no];
+    const tags = ['知識抜け', '計算ミス', '読み落とし', '罠にハマった'];
+    reviewHtml = `
+      <div style="margin-top:14px;">
+        <div style="font-weight:800;font-size:1rem;color:${isOk ? 'var(--emerald)' : 'var(--rose)'};margin-bottom:8px;">
+          ${isOk ? `✅ 正解！（+${q.points}点）` : `❌ 不正解（あなたの解答: ${userAns!==undefined ? CIRCLED[userAns] : '未解答'} ／ 正解: ${CIRCLED[q.answer_index]}）`}
+        </div>
+        ${!isOk ? `
+          <div style="margin-bottom:10px;padding:10px;border-radius:11px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.28);">
+            <div style="font-size:0.76rem;color:#fda4af;font-weight:700;margin-bottom:6px;">🏷️ 失点原因を記録して弱点分析に活かす：</div>
+            <div class="chip-row" style="margin-bottom:0;">
+              ${tags.map((t) => `<button class="chip ${curTag===t?'active':''}" onclick="tagExamMiss(${q.mark_no},'${t}')">${t}</button>`).join('')}
+            </div>
+          </div>` : ''}
+        <div class="info-box box-cyan">
+          <div class="info-box-title">📘 正攻法解説</div>
+          <div>${formatChem(q.explanation_basic)}</div>
+        </div>
+        ${q.explanation_fast ? `
+          <div class="info-box box-emerald">
+            <div class="info-box-title">⚡ 共テ最速ショートカット</div>
+            <div>${formatChem(q.explanation_fast)}</div>
+          </div>` : ''}
+        ${q.trap_note ? `
+          <div class="info-box box-rose">
+            <div class="info-box-title">⚡ 失点トラップ</div>
+            <div>${formatChem(q.trap_note)}</div>
+          </div>` : ''}
+      </div>`;
+  }
+
+  // Left Pane (Lead text + Table + SVG + Graph) -> Sticky on iPad Landscape!
+  const leftContent = `
+    <div class="panel split-left">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <span class="badge b-cyan">${escapeHtml(q.section_title)}</span>
+        <span class="badge b-amber">推奨ラップ ${q.recommended_min || 14}分</span>
+      </div>
+      <div style="font-size:0.86rem;color:var(--text-dim);line-height:1.65;margin-bottom:8px;">${formatChem(q.lead_text)}</div>
+      ${q.svg_type ? renderPresetSVG(q.svg_type, sub) : ''}
+      ${q.graph_data ? renderGraphSVG(q.graph_data) : ''}
+      ${renderDataTable(q.table_data)}
+      ${(!q.svg_type && !q.graph_data && !q.table_data) ? `
+        <div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(0,229,255,0.06);border:1px dashed rgba(0,229,255,0.25);font-size:0.78rem;color:var(--text-dim);">
+          💡 原子量・定数が必要なときは右上の <b>「⚛️ 原子量・定数」</b> ボタンで即確認できます。
+        </div>` : ''}
+    </div>`;
+
+  const rightContent = `
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge b-purple mono">解答番号 ${q.mark_no}</span>
+          <span style="font-weight:800;font-size:1rem;">${escapeHtml(q.q_label)}</span>
+          <span class="badge" style="border-color:var(--border);color:var(--text-dim);">${q.points}点</span>
+        </div>
+        ${!sub ? `<button class="btn btn-sm ${STATE.examFlags[q.mark_no]?'btn-amber':''}" onclick="toggleExamFlag(${q.mark_no})">🚩 ${STATE.examFlags[q.mark_no]?'見直しON':'あとで見直す'}</button>` : ''}
+      </div>
+      <div style="font-size:0.96rem;line-height:1.72;">${formatChem(q.question)}</div>
+      ${choicesHtml}
+      ${reviewHtml}
+      <div style="display:flex;justify-content:space-between;margin-top:16px;gap:10px;">
+        <button class="btn" onclick="STATE.examQIdx=Math.max(0,STATE.examQIdx-1);render()" ${STATE.examQIdx===0?'disabled style="opacity:0.45;"':''}>← 前へ</button>
+        ${STATE.examQIdx < STATE.examFlatQs.length - 1
+          ? `<button class="btn btn-cyan" onclick="STATE.examQIdx++;render()">次へ →</button>`
+          : (!sub ? `<button class="btn btn-emerald" onclick="submitExam(false)">✅ 採点する</button>` : `<button class="btn" onclick="exitExam()">模試一覧へ</button>`)
+        }
+      </div>
+    </div>`;
+
+  return `
+    ${scoreBanner}
+    ${!sub ? `
+      <div class="exam-topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="exam-timer-val" class="timer-display mono ${STATE.examRemaining<=180?'danger':STATE.examRemaining<=480?'warn':''}">${formatSec(STATE.examRemaining)}</div>
+          <button class="btn btn-sm" onclick="toggleExamPause()">${STATE.examRunning ? '⏸ 一時停止' : '▶ 再開'}</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-emerald" onclick="submitExam(false)">採点する</button>
+          <button class="btn btn-sm btn-rose" onclick="exitExam()">中断</button>
+        </div>
+      </div>` : ''}
+
+    <div class="mark-grid">
+      ${STATE.examFlatQs.map((item, i) => {
+        let cls = i === STATE.examQIdx ? 'current' : '';
+        if (sub) {
+          cls += (STATE.examAnswers[item.mark_no] === item.answer_index) ? ' res-ok' : ' res-ng';
+        } else {
+          if (STATE.examAnswers[item.mark_no] !== undefined) cls += ' answered';
+          if (STATE.examFlags[item.mark_no]) cls += ' flagged';
+        }
+        return `<button class="mark-pill mono ${cls}" onclick="STATE.examQIdx=${i};render()">${item.mark_no}</button>`;
+      }).join('')}
+    </div>
+
+    <div class="split-layout has-split">
+      ${leftContent}
+      ${rightContent}
+    </div>
+  `;
+}
+
+// =========================================================
+// TAB 4: Dictionary & Lab Reference (PT / Compare / Redox)
+// =========================================================
+function renderLabTab() {
+  let content = '';
+  if (STATE.labSub === 'dict') {
+    const q = STATE.dictQuery.trim().toLowerCase();
+    const filtered = DB.master.filter((item) => {
+      if (STATE.dictUnit !== 'すべて' && item.unit !== STATE.dictUnit) return false;
+      if (!q) return true;
+      return `${item.term} ${item.formula} ${item.summary_card} ${item.kyote_trap} ${(item.tags||[]).join(' ')}`.toLowerCase().includes(q);
+    });
+    content = `
+      <input class="search-input" type="search" placeholder="用語・化学式・キーワードで検索（例：同位体, H2O2, 共洗い）" value="${escapeHtml(STATE.dictQuery)}" oninput="STATE.dictQuery=this.value;renderDictListOnly()">
+      <div class="chip-row">
+        ${UNITS.map((u) => `<button class="chip ${STATE.dictUnit===u?'active':''}" onclick="STATE.dictUnit='${u}';render()">${u}</button>`).join('')}
+      </div>
+      <div id="dict-list-wrap">${renderDictItems(filtered)}</div>
+    `;
+  } else if (STATE.labSub === 'pt') {
+    // 18x4 grid for H(1)..Ca(20)
+    let cells = '';
+    for (let r = 1; r <= 4; r++) {
+      for (let c = 1; c <= 18; c++) {
+        const el = PT_ELEMENTS.find((x) => x.r === r && x.c === c);
+        if (el) {
+          cells += `
+            <div class="pt-cell ${el.cls}" onclick="openElementModal(${el.z})">
+              <div class="pt-num mono">${el.z}</div>
+              <div class="pt-sym">${el.sym}</div>
+              <div class="pt-name">${el.name}</div>
+            </div>`;
+        } else {
+          cells += `<div></div>`;
+        }
+      }
+    }
+    content = `
+      <div class="panel">
+        <div style="font-weight:800;margin-bottom:4px;">⚛️ インタラクティブ周期表（タップで詳細ポップアップ）</div>
+        <div style="font-size:0.8rem;color:var(--text-dim);margin-bottom:12px;">化学基礎で必須の1〜20番＋頻出金属を網羅。横にスクロールできます。</div>
+        <div class="pt-scroll"><div class="pt-grid">${cells}</div></div>
+        <div style="font-weight:700;font-size:0.84rem;color:var(--cyan);margin:14px 0 8px;">🔩 共テ超頻出の遷移・重金属ピックアップ</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px;">
+          ${EXTRA_METALS.map((el) => `
+            <div class="pt-cell pt-metal" style="aspect-ratio:auto;padding:10px 6px;" onclick="openElementModal(${el.z})">
+              <div class="pt-num mono">${el.z} (原子量${el.aw})</div>
+              <div class="pt-sym">${el.sym}</div>
+              <div class="pt-name">${el.name}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  } else if (STATE.labSub === 'compare') {
+    content = COMPARE_PAIRS.map((p) => `
+      <div class="compare-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="font-weight:800;font-size:0.96rem;color:#f8fafc;">⚖️ ${escapeHtml(p.title)}</div>
+          <span class="badge b-cyan">${escapeHtml(p.tag)}</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-col">
+            <div style="color:var(--cyan);font-weight:800;margin-bottom:5px;">${escapeHtml(p.aTitle)}</div>
+            <div>${formatChem(p.aBody)}</div>
+          </div>
+          <div class="compare-col">
+            <div style="color:var(--emerald);font-weight:800;margin-bottom:5px;">${escapeHtml(p.bTitle)}</div>
+            <div>${formatChem(p.bBody)}</div>
+          </div>
+        </div>
+      </div>`).join('');
+  } else if (STATE.labSub === 'redox') {
+    content = `
+      <div class="panel" style="margin-bottom:14px;">
+        <div style="font-weight:800;font-size:0.98rem;margin-bottom:10px;">⚡ 主要・半反応式＆色の変化リファレンス</div>
+        ${REDOX_LIST.map((r) => `
+          <div style="padding:11px 0;border-bottom:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+              <span class="badge ${r.role==='酸化剤'?'b-rose':'b-cyan'}">${r.role}</span>
+              <span style="font-weight:800;font-size:0.92rem;">${escapeHtml(r.name)}</span>
+              <span class="badge b-amber">${escapeHtml(r.color)}</span>
+            </div>
+            <div class="mono" style="font-size:0.86rem;color:#e0faff;background:rgba(0,229,255,0.07);padding:7px 10px;border-radius:8px;margin-bottom:5px;">${formatChem(r.eq)}</div>
+            <div style="font-size:0.8rem;color:var(--text-dim);">💡 ${formatChem(r.trap)}</div>
+          </div>`).join('')}
+      </div>
+      <div class="panel">
+        <div style="font-weight:800;font-size:0.98rem;color:#fda4af;margin-bottom:10px;">🚨 共テ「典型トラップ＆極端ワード」スキャナー10選</div>
+        ${KYOTE_TRAPS.map((t, i) => `
+          <div class="info-box box-rose" style="margin-top:8px;">
+            <b class="mono" style="color:#fda4af;">#${String(i+1).padStart(2,'0')}</b> ${formatChem(t)}
+          </div>`).join('')}
+      </div>`;
+  }
+
+  return `
+    <div class="subtabs">
+      <button class="subtab ${STATE.labSub==='dict'?'active':''}" onclick="STATE.labSub='dict';render()">📖 用語辞書</button>
+      <button class="subtab ${STATE.labSub==='pt'?'active':''}" onclick="STATE.labSub='pt';render()">⚛️ インタラクティブ周期表</button>
+      <button class="subtab ${STATE.labSub==='compare'?'active':''}" onclick="STATE.labSub='compare';render()">⚖️ 紛らわしいペア比較</button>
+      <button class="subtab ${STATE.labSub==='redox'?'active':''}" onclick="STATE.labSub='redox';render()">⚡ 半反応式＆罠図鑑</button>
+    </div>
+    ${content}
+  `;
+}
+
+function renderDictItems(items) {
+  if (!items.length) return `<div class="panel empty-state">一致する項目がありません。</div>`;
+  return items.map((c) => `
+    <div class="panel" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+        <div style="font-weight:800;font-size:1.02rem;">${formatChem(c.term)}</div>
+        <div style="display:flex;gap:5px;">
+          <span class="badge b-cyan">${escapeHtml(c.unit)}</span>
+          <span class="badge ${c.level==='満点'?'b-purple':'b-emerald'}">${escapeHtml(c.level)}</span>
+        </div>
+      </div>
+      ${c.formula ? `<div class="mono" style="font-size:0.84rem;color:var(--cyan);margin-bottom:6px;">${formatChem(c.formula)}</div>` : ''}
+      <div style="font-size:0.88rem;line-height:1.6;">${formatChem(c.summary_card)}</div>
+      ${c.micro_macro ? `<div class="info-box box-emerald" style="margin-top:8px;"><b>🔬 因果：</b>${formatChem(c.micro_macro)}</div>` : ''}
+      ${c.kyote_trap ? `<div class="info-box box-rose" style="margin-top:8px;"><b>⚡ 共テの罠：</b>${formatChem(c.kyote_trap)}</div>` : ''}
+    </div>`).join('');
+}
+function renderDictListOnly() {
+  const wrap = document.getElementById('dict-list-wrap');
+  if (!wrap) return;
+  const q = STATE.dictQuery.trim().toLowerCase();
+  const filtered = DB.master.filter((item) => {
+    if (STATE.dictUnit !== 'すべて' && item.unit !== STATE.dictUnit) return false;
+    if (!q) return true;
+    return `${item.term} ${item.formula} ${item.summary_card} ${item.kyote_trap} ${(item.tags||[]).join(' ')}`.toLowerCase().includes(q);
+  });
+  wrap.innerHTML = renderDictItems(filtered);
+}
+
+// =========================================================
+// Master Render & Init
+// =========================================================
+function render() {
+  const root = document.getElementById('app-root');
+  if (STATE.tab === 'cards') {
+    root.innerHTML = renderCardsTab();
+    bindSwipeGesture();
+  } else if (STATE.tab === 'drill') {
+    root.innerHTML = renderDrillTab();
+  } else if (STATE.tab === 'exam') {
+    root.innerHTML = renderExamTab();
+  } else if (STATE.tab === 'lab') {
+    root.innerHTML = renderLabTab();
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+reloadAllData(false);
+</script>
+</body>
+</html>

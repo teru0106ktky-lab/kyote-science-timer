@@ -1,0 +1,39 @@
+{
+  "updated_at": "2026-12-05 16:23 JST",
+  "master": [
+    {
+      "file": "m_starter.json",
+      "prefix": "m_starter",
+      "count": 16,
+      "units": [
+        "物質の変化とmol",
+        "物質の構成",
+        "酸と塩基",
+        "酸化還元と電池"
+      ]
+    }
+  ],
+  "drill": [
+    {
+      "file": "d_starter.json",
+      "prefix": "d_starter",
+      "count": 10,
+      "units": [
+        "物質の変化とmol",
+        "物質の構成",
+        "酸と塩基",
+        "酸化還元と電池"
+      ]
+    }
+  ],
+  "exam": [
+    {
+      "file": "e_2026_honshi.json",
+      "prefix": "e_2026_honshi",
+      "title": "2026年度 共通テスト本試 化学基礎",
+      "time_limit_min": 30,
+      "total_points": 50,
+      "question_count": 16
+    }
+  ]
+}
