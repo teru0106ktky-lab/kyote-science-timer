@@ -503,6 +503,68 @@ sub, sup { font-size: 0.72em; line-height: 0; }
 .answer-banner .lbl { font-size: 0.72rem; font-weight: 800; color: #6ee7b7; letter-spacing: 0.05em; }
 .answer-banner .val { font-size: 1.32rem; font-weight: 800; color: #fff; margin-top: 2px; }
 
+
+/* v1.3 Offline Status & Data Transfer Modal */
+.status-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 9px; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 800; cursor: pointer;
+  border: 1px solid var(--border); background: rgba(15, 23, 42, 0.85);
+  color: var(--text-dim); white-space: nowrap; transition: all 0.15s;
+}
+.status-pill.ready {
+  background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;
+}
+.status-pill.offline {
+  background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.55); color: #fde68a;
+}
+.status-pill.syncing {
+  background: rgba(0, 229, 255, 0.14); border-color: rgba(0, 229, 255, 0.45); color: var(--cyan);
+}
+.transfer-section {
+  background: rgba(8, 13, 26, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px; margin-top: 12px;
+}
+.transfer-title {
+  font-size: 0.86rem; font-weight: 800; color: #f8fafc;
+  margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+}
+.transfer-textarea {
+  width: 100%; min-height: 76px; padding: 10px 12px;
+  border-radius: 10px; border: 1px solid var(--border);
+  background: rgba(6, 10, 19, 0.92); color: #bae6fd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem; line-height: 1.45; resize: vertical; outline: none;
+  margin: 8px 0;
+}
+.transfer-textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,229,255,0.2); }
+.resume-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 10px 13px; margin-bottom: 12px; border-radius: 12px;
+  background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fde68a; font-size: 0.82rem; font-weight: 700;
+}
+.toast-msg {
+  position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(14px);
+  z-index: 120; pointer-events: none; opacity: 0;
+  padding: 10px 16px; border-radius: 999px;
+  background: rgba(10, 22, 42, 0.95); border: 1px solid var(--cyan);
+  color: #e0faff; font-size: 0.82rem; font-weight: 700;
+  box-shadow: var(--shadow), var(--glow-cyan);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  max-width: 92vw; text-align: center;
+}
+.toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (max-width: 460px) {
+  .brand { font-size: 0.94rem; gap: 7px; }
+  .header-actions { gap: 5px; }
+  .header-actions .btn-sm { padding: 6px 8px; font-size: 0.74rem; }
+  .hide-xs { display: none; }
+}
+
 .empty-state {
   text-align: center; padding: 36px 16px; color: var(--text-dim);
 }
@@ -516,8 +578,9 @@ sub, sup { font-size: 0.72em; line-height: 0; }
     <div><span>ChemCore</span> Lab</div>
   </div>
   <div class="header-actions">
-    <button class="btn btn-sm btn-cyan" onclick="openAtomicModal()">⚛️ 原子量・定数</button>
-    <button class="btn btn-sm" onclick="reloadAllData(true)" title="GitHubの最新JSONを再読み込み">↻</button>
+    <button id="offline-status-pill" class="status-pill syncing" onclick="openTransferModal()" title="オフライン保存＆データ引継ぎ">↻ 同期中</button>
+    <button class="btn btn-sm" onclick="openTransferModal()" title="データ引継ぎ・バックアップ">💾<span class="hide-xs"> 引継ぎ</span></button>
+    <button class="btn btn-sm btn-cyan" onclick="openAtomicModal()">⚛️<span class="hide-xs"> 原子量</span></button>
   </div>
 </header>
 
@@ -556,12 +619,89 @@ sub, sup { font-size: 0.72em; line-height: 0; }
   <div class="modal-box" id="element-modal-body"></div>
 </div>
 
+<!-- Data Transfer & Offline Manager Modal -->
+<div class="modal-backdrop" id="transfer-modal" onclick="if(event.target===this) closeTransferModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="margin:0;color:var(--cyan);font-size:1.05rem;">💾 データ引継ぎ ＆ オフライン管理</h3>
+      <button class="btn btn-sm" onclick="closeTransferModal()">✕</button>
+    </div>
+    <div id="transfer-modal-body"></div>
+  </div>
+</div>
+
+<div id="toast-msg" class="toast-msg"></div>
+
 <script>
 // =========================================================
 // ChemCore Lab Core Engine
 // =========================================================
 const STORAGE_KEY = 'chemcore_lab_state_v1';
+const SESSION_KEY = 'chemcore_lab_session_v1';
 const CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
+
+// IndexedDB Dual-Cache for 100% Full-Offline Launch (even in Airplane Mode)
+const OfflineDB = {
+  dbName: 'ChemCoreLabOfflineDB',
+  storeName: 'datasets',
+  open() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('IndexedDB unsupported'));
+      const req = indexedDB.open(this.dbName, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(this.storeName)) {
+          db.createObjectStore(this.storeName);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async save(bundle) {
+    try {
+      const db = await this.open();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(this.storeName, 'readwrite');
+        tx.objectStore(this.storeName).put(bundle, 'bundle_v1');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      return true;
+    } catch {
+      // Fallback to localStorage if small enough
+      try { localStorage.setItem('chemcore_offline_fallback', JSON.stringify(bundle)); return true; } catch { return false; }
+    }
+  },
+  async load() {
+    try {
+      const db = await this.open();
+      const data = await new Promise((resolve, reject) => {
+        const tx = db.transaction(this.storeName, 'readonly');
+        const req = tx.objectStore(this.storeName).get('bundle_v1');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+      if (data) return data;
+    } catch {}
+    try {
+      const fb = localStorage.getItem('chemcore_offline_fallback');
+      return fb ? JSON.parse(fb) : null;
+    } catch { return null; }
+  }
+};
+
+let toastTimerId = null;
+function showToast(msg) {
+  const el = document.getElementById('toast-msg');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimerId) clearTimeout(toastTimerId);
+  toastTimerId = setTimeout(() => el.classList.remove('show'), 2600);
+}
 const UNITS = ['すべて', '物質の構成', '物質の変化とmol', '酸と塩基', '酸化還元と電池'];
 
 const DEFAULT_AW = {
@@ -570,7 +710,7 @@ const DEFAULT_AW = {
   Cu: '63.5', Zn: '65', Ag: '108', I: '127', Ba: '137'
 };
 
-let DB = { list: null, master: [], drill: [], exams: [] };
+let DB = { list: null, master: [], drill: [], exams: [], syncedAt: null, offlineReady: false };
 
 let USER = loadUserState();
 function loadUserState() {
@@ -620,6 +760,7 @@ let STATE = {
   examSubmitted: false,
   examTimerId: null,
   examMissTags: {},     // { mark_no: tag }
+  examRestoredNotice: false,
   // Lab / Dictionary
   labSub: 'dict',       // dict | pt | compare | redox
   dictQuery: '',
@@ -1362,18 +1503,188 @@ const KYOTE_TRAPS = [
 // =========================================================
 // Data Loading (list.json -> master / drill / exam)
 // =========================================================
-async function reloadAllData(showToast = false) {
+function updateOfflinePill(mode = 'auto') {
+  const el = document.getElementById('offline-status-pill');
+  if (!el) return;
+  if (mode === 'syncing') {
+    el.className = 'status-pill syncing';
+    el.textContent = '↻ 同期中';
+    return;
+  }
+  if (!navigator.onLine) {
+    el.className = 'status-pill offline';
+    el.textContent = DB.offlineReady ? '✈️ オフライン稼働' : '⚠️ オフライン';
+  } else if (DB.offlineReady) {
+    el.className = 'status-pill ready';
+    el.textContent = '📶 オフラインOK';
+  } else {
+    el.className = 'status-pill';
+    el.textContent = '📡 オンライン';
+  }
+}
+
+function getCurrentSessionSnapshot() {
+  const cardList = getFilteredCards();
+  const drillList = getFilteredDrills();
+  const curCard = cardList[STATE.cardIdx] || null;
+  const curDrill = drillList[STATE.drillIdx] || null;
+  return {
+    tab: STATE.tab,
+    cardUnit: STATE.cardUnit,
+    cardLevel: STATE.cardLevel,
+    cardMode: STATE.cardMode,
+    cardIdx: STATE.cardIdx,
+    cardId: curCard ? curCard.id : null,
+    drillUnit: STATE.drillUnit,
+    drillType: STATE.drillType,
+    drillLevel: STATE.drillLevel,
+    drillIdx: STATE.drillIdx,
+    drillId: curDrill ? curDrill.id : null,
+    drillSelected: STATE.drillSelected,
+    drillHintStep: STATE.drillHintStep,
+    labSub: STATE.labSub,
+    dictUnit: STATE.dictUnit,
+    dictQuery: STATE.dictQuery,
+    exam: STATE.activeExam ? {
+      examId: STATE.activeExam.id,
+      examQIdx: STATE.examQIdx,
+      examAnswers: STATE.examAnswers,
+      examFlags: STATE.examFlags,
+      examRemaining: STATE.examRemaining,
+      examSubmitted: STATE.examSubmitted,
+      examMissTags: STATE.examMissTags
+    } : null
+  };
+}
+
+function saveSessionState() {
+  if (!DB.master.length && !DB.drill.length && !DB.exams.length) return;
   try {
-    const bust = `?t=${Date.now()}`;
-    const listRes = await fetch(`./data/list.json${bust}`);
+    localStorage.setItem(SESSION_KEY, JSON.stringify(getCurrentSessionSnapshot()));
+  } catch {}
+}
+
+function applySessionSnapshot(s, isFromTransfer = false) {
+  if (!s || typeof s !== 'object') return;
+  if (['cards','drill','exam','lab'].includes(s.tab)) STATE.tab = s.tab;
+  if (UNITS.includes(s.cardUnit)) STATE.cardUnit = s.cardUnit;
+  if (['すべて','基礎','満点','苦手'].includes(s.cardLevel)) STATE.cardLevel = s.cardLevel;
+  if (['term','reverse'].includes(s.cardMode)) STATE.cardMode = s.cardMode;
+  STATE.cardFlipped = false;
+  STATE.cardHintShown = false;
+
+  // Match card by ID first (resilient even when new JSON files are added!)
+  const cards = getFilteredCards();
+  let cIdx = Number.isInteger(s.cardIdx) ? s.cardIdx : 0;
+  if (s.cardId) {
+    const found = cards.findIndex((x) => x.id === s.cardId);
+    if (found >= 0) cIdx = found;
+  }
+  STATE.cardIdx = cards.length ? Math.min(Math.max(0, cIdx), cards.length - 1) : 0;
+
+  if (UNITS.includes(s.drillUnit)) STATE.drillUnit = s.drillUnit;
+  if (['すべて','seigo','calc','visual','苦手'].includes(s.drillType)) STATE.drillType = s.drillType;
+  if (s.drillLevel) STATE.drillLevel = s.drillLevel;
+  const drills = getFilteredDrills();
+  let dIdx = Number.isInteger(s.drillIdx) ? s.drillIdx : 0;
+  if (s.drillId) {
+    const found = drills.findIndex((x) => x.id === s.drillId);
+    if (found >= 0) dIdx = found;
+  }
+  STATE.drillIdx = drills.length ? Math.min(Math.max(0, dIdx), drills.length - 1) : 0;
+  STATE.drillSelected = (s.drillSelected !== undefined && s.drillSelected !== null) ? s.drillSelected : null;
+  STATE.drillHintStep = Number.isInteger(s.drillHintStep) ? s.drillHintStep : 0;
+
+  if (['dict','pt','compare','redox'].includes(s.labSub)) STATE.labSub = s.labSub;
+  if (UNITS.includes(s.dictUnit)) STATE.dictUnit = s.dictUnit;
+  if (typeof s.dictQuery === 'string') STATE.dictQuery = s.dictQuery;
+
+  // Restore active / in-progress exam!
+  stopExamTimer();
+  if (s.exam && s.exam.examId) {
+    const ex = DB.exams.find((e) => e.id === s.exam.examId);
+    if (ex) {
+      const flat = [];
+      ex.sections.forEach((sec, sIdx) => {
+        sec.questions.forEach((q) => {
+          flat.push({ ...q, section_title: sec.section_title, section_points: sec.section_points, recommended_min: sec.recommended_min, lead_text: sec.lead_text, section_idx: sIdx });
+        });
+      });
+      STATE.activeExam = ex;
+      STATE.examFlatQs = flat;
+      STATE.examQIdx = Math.min(Math.max(0, s.exam.examQIdx || 0), Math.max(0, flat.length - 1));
+      STATE.examAnswers = s.exam.examAnswers || {};
+      STATE.examFlags = s.exam.examFlags || {};
+      STATE.examRemaining = Number.isInteger(s.exam.examRemaining) ? s.exam.examRemaining : (ex.time_limit_min || 30) * 60;
+      STATE.examSubmitted = !!s.exam.examSubmitted;
+      STATE.examMissTags = s.exam.examMissTags || {};
+      STATE.examRunning = false; // Always pause on restore so timer doesn't drain unexpectedly
+      STATE.examRestoredNotice = !STATE.examSubmitted;
+      if (!STATE.examSubmitted) startExamTimer();
+    } else {
+      STATE.activeExam = null;
+    }
+  } else if (isFromTransfer) {
+    STATE.activeExam = null;
+  }
+
+  document.querySelectorAll('.nav-item').forEach((el) => {
+    el.classList.toggle('active', el.dataset.tab === STATE.tab);
+  });
+}
+
+function restoreSessionState() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return;
+    applySessionSnapshot(JSON.parse(raw), false);
+  } catch {}
+}
+
+let hasBootedSession = false;
+async function reloadAllData(userTriggered = false) {
+  updateOfflinePill('syncing');
+
+  // Step 1: Instant load from IndexedDB offline cache on boot (0.1s launch even in Airplane Mode!)
+  if (!hasBootedSession) {
+    const cachedBundle = await OfflineDB.load();
+    if (cachedBundle && (cachedBundle.master?.length || cachedBundle.drill?.length || cachedBundle.exams?.length)) {
+      DB.list = cachedBundle.list || null;
+      DB.master = cachedBundle.master || [];
+      DB.drill = cachedBundle.drill || [];
+      DB.exams = cachedBundle.exams || [];
+      DB.syncedAt = cachedBundle.syncedAt || null;
+      DB.offlineReady = true;
+      restoreSessionState();
+      hasBootedSession = true;
+      render();
+      updateOfflinePill();
+    }
+  }
+
+  // Step 2: If offline and already loaded from cache, finish gracefully
+  if (!navigator.onLine) {
+    if (DB.offlineReady) {
+      updateOfflinePill();
+      if (userTriggered) showToast('✈️ オフライン中：端末に保存済みのデータで稼働しています');
+      return;
+    }
+  }
+
+  // Step 3: Fetch latest JSON from GitHub Pages / Service Worker (clean URLs without ?t= so SW cache matches!)
+  try {
+    const fetchOpts = { cache: 'no-cache' };
+    const listRes = await fetch('./data/list.json', fetchOpts);
     if (!listRes.ok) throw new Error('data/list.json が見つかりません');
     const list = await listRes.json();
-    DB.list = list;
 
+    const urlsToCache = ['./', './index.html', './manifest.json', './icon.svg', './data/list.json'];
     const fetchArr = async (items) => {
       const results = await Promise.all((items || []).map(async (entry) => {
+        const path = `./data/${entry.file}`;
+        urlsToCache.push(path);
         try {
-          const r = await fetch(`./data/${entry.file}${bust}`);
+          const r = await fetch(path, fetchOpts);
           return r.ok ? await r.json() : [];
         } catch { return []; }
       }));
@@ -1386,22 +1697,295 @@ async function reloadAllData(showToast = false) {
       fetchArr(list.exam)
     ]);
 
+    const nowStr = new Date().toLocaleString('ja-JP', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+    DB.list = list;
     DB.master = masters;
     DB.drill = drills;
     DB.exams = exams;
+    DB.syncedAt = nowStr;
+    DB.offlineReady = true;
 
+    // Persist full dataset into IndexedDB + notify Service Worker to pin all files
+    await OfflineDB.save({ list, master: masters, drill: drills, exams, syncedAt: nowStr });
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: 'CACHE_URLS', urls: urlsToCache });
+    }
+
+    if (!hasBootedSession) {
+      restoreSessionState();
+      hasBootedSession = true;
+    }
     render();
-    if (showToast) {
-      alert(`最新データを同期しました！\n知識カード: ${DB.master.length}件 / 小問: ${DB.drill.length}問 / 模試: ${DB.exams.length}セット`);
+    updateOfflinePill();
+    if (userTriggered) {
+      showToast(`✅ オフライン保存完了！（知識${masters.length}・小問${drills.length}・模試${exams.length}）`);
+      if (document.getElementById('transfer-modal').classList.contains('open')) renderTransferModalBody();
     }
   } catch (err) {
+    if (DB.offlineReady) {
+      updateOfflinePill();
+      if (userTriggered) showToast('✈️ オフライン稼働中（端末内データを使用中）');
+      return;
+    }
+    updateOfflinePill();
     document.getElementById('app-root').innerHTML = `
       <div class="panel empty-state">
         <div style="font-size:2rem;margin-bottom:8px;">⚠️</div>
         <div style="font-weight:700;color:var(--rose);margin-bottom:6px;">データの読み込みに失敗しました</div>
-        <div style="font-size:0.84rem;">GitHub Pages またはローカルサーバー経由で開いてください。<br>(${escapeHtml(err.message)})</div>
+        <div style="font-size:0.84rem;">初回はオンライン環境で1回開いてオフライン保存を完了してください。<br>(${escapeHtml(err.message)})</div>
+        <button class="btn btn-cyan" style="margin-top:12px;" onclick="reloadAllData(true)">↻ 再試行</button>
       </div>`;
   }
+}
+
+window.addEventListener('online', () => { updateOfflinePill(); showToast('📶 オンライン復帰：最新データを同期します'); reloadAllData(false); });
+window.addEventListener('offline', () => { updateOfflinePill(); showToast('✈️ オフラインモードに切替（全機能そのまま使えます）'); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSessionState(); });
+window.addEventListener('pagehide', () => saveSessionState());
+
+// =========================================================
+// Data Transfer Engine (Transfer Code + JSON File Backup)
+// =========================================================
+function bytesToBase64Url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function base64UrlToBytes(b64) {
+  const norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = norm.length % 4 === 0 ? '' : '='.repeat(4 - (norm.length % 4));
+  const bin = atob(norm + pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function buildExportPayload() {
+  return {
+    app: 'ChemCoreLab',
+    ver: 1,
+    exportedAt: new Date().toISOString(),
+    user: USER,
+    session: getCurrentSessionSnapshot()
+  };
+}
+
+async function encodeTransferCode(payload) {
+  const jsonStr = JSON.stringify(payload);
+  const rawBytes = new TextEncoder().encode(jsonStr);
+  if (typeof CompressionStream !== 'undefined') {
+    try {
+      const cs = new CompressionStream('deflate-raw');
+      const writer = cs.writable.getWriter();
+      writer.write(rawBytes);
+      writer.close();
+      const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+      return 'CCL1Z:' + bytesToBase64Url(compressed);
+    } catch {}
+  }
+  return 'CCL1B:' + bytesToBase64Url(rawBytes);
+}
+
+async function decodeTransferCode(input) {
+  const trimmed = String(input || '').trim();
+  if (!trimmed) throw new Error('コードが空です');
+  if (trimmed.startsWith('{')) {
+    return JSON.parse(trimmed);
+  }
+  if (trimmed.startsWith('CCL1Z:')) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('このブラウザは圧縮コード解凍に非対応です。JSONファイル引継ぎを使ってください。');
+    }
+    const bytes = base64UrlToBytes(trimmed.slice(6).replace(/\s+/g, ''));
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const outText = await new Response(ds.readable).text();
+    return JSON.parse(outText);
+  }
+  if (trimmed.startsWith('CCL1B:')) {
+    const bytes = base64UrlToBytes(trimmed.slice(6).replace(/\s+/g, ''));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  throw new Error('引継ぎコードの形式が正しくありません（CCL1Z: / CCL1B: またはJSON）');
+}
+
+function validateAndImportPayload(payload) {
+  if (!payload || payload.app !== 'ChemCoreLab' || !payload.user) {
+    throw new Error('ChemCore Labのバックアップデータではありません');
+  }
+  const u = payload.user;
+  const mCnt = Object.keys(u.mastered || {}).length;
+  const wCnt = Object.keys(u.weakCards || {}).length;
+  const dCnt = Object.keys(u.drillDone || {}).length;
+  const eCnt = (u.examHistory || []).length;
+  const hasInProgressExam = !!(payload.session && payload.session.exam && !payload.session.exam.examSubmitted);
+  const expDate = payload.exportedAt ? new Date(payload.exportedAt).toLocaleString('ja-JP') : '不明';
+
+  const msg =
+    `以下の学習データをこの端末に復元します（現在のデータは上書きされます）：\n\n` +
+    `• 書き出し日時：${expDate}\n` +
+    `• 知識カード：習得済 ${mCnt}枚 / 要復習 ${wCnt}枚\n` +
+    `• 小問演習：解答済 ${dCnt}問\n` +
+    `• 模試戦績：${eCnt}回${hasInProgressExam ? '（解きかけの模試データあり！）' : ''}\n\n` +
+    `復元してよろしいですか？`;
+  if (!confirm(msg)) return false;
+
+  USER = {
+    mastered: u.mastered || {},
+    weakCards: u.weakCards || {},
+    drillDone: u.drillDone || {},
+    examHistory: Array.isArray(u.examHistory) ? u.examHistory : [],
+    missTags: u.missTags || {}
+  };
+  saveUserState();
+  if (payload.session) {
+    applySessionSnapshot(payload.session, true);
+    saveSessionState();
+  }
+  render();
+  closeTransferModal();
+  showToast('✅ 学習データと続きの位置を復元しました！');
+  return true;
+}
+
+function openTransferModal() {
+  renderTransferModalBody();
+  document.getElementById('transfer-modal').classList.add('open');
+}
+function closeTransferModal() {
+  document.getElementById('transfer-modal').classList.remove('open');
+}
+
+function renderTransferModalBody() {
+  const mCnt = Object.keys(USER.mastered).length;
+  const dCnt = Object.keys(USER.drillDone).length;
+  const eCnt = USER.examHistory.length;
+  const hasInProgress = !!(STATE.activeExam && !STATE.examSubmitted);
+  const onlineTxt = navigator.onLine ? 'オンライン' : 'オフライン（機内モード等）';
+
+  document.getElementById('transfer-modal-body').innerHTML = `
+    <div class="transfer-section" style="margin-top:4px;">
+      <div class="transfer-title">📶 オフライン保存ステータス</div>
+      <div style="font-size:0.8rem;color:var(--text-dim);line-height:1.6;">
+        回線状態：<b style="color:${navigator.onLine ? 'var(--emerald)' : 'var(--amber)'};">${onlineTxt}</b><br>
+        端末キャッシュ：<b style="color:var(--cyan);">${DB.offlineReady ? '準備完了（電波ゼロで全機能OK）' : '未保存'}</b><br>
+        収録データ：知識 <b>${DB.master.length}</b>枚 ／ 小問 <b>${DB.drill.length}</b>問 ／ 模試 <b>${DB.exams.length}</b>セット
+        ${DB.syncedAt ? `<br>最終同期：<span class="mono">${escapeHtml(DB.syncedAt)}</span>` : ''}
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-sm btn-cyan" style="width:100%;" onclick="reloadAllData(true)">📡 最新データを今すぐ同期＆オフライン保存</button>
+      </div>
+    </div>
+
+    <div class="transfer-section">
+      <div class="transfer-title">📋 方法①：引継ぎコードでコピペ移行（iPhone ⇄ iPad 最速！）</div>
+      <div style="font-size:0.78rem;color:var(--text-dim);line-height:1.5;">
+        習得済(${mCnt})・小問(${dCnt})・模試戦績(${eCnt})・<b>いま見ている続き位置${hasInProgress ? '＆解きかけ模試' : ''}</b>を1本の短いコードに圧縮します。LINE Keepメモ等に貼って別端末へ渡せます！
+      </div>
+      <div style="display:flex;gap:8px;margin-top:9px;">
+        <button class="btn btn-sm btn-emerald" style="flex:1;" onclick="copyTransferCode()">📋 引継ぎコードをコピー</button>
+      </div>
+      <textarea id="transfer-code-input" class="transfer-textarea" placeholder="別端末から復元するときは、ここに引継ぎコード（CCL1Z:...）を貼り付けて下のボタンを押してください"></textarea>
+      <button class="btn btn-sm btn-cyan" style="width:100%;" onclick="importFromTransferCode()">📥 コードからこの端末に復元する</button>
+    </div>
+
+    <div class="transfer-section">
+      <div class="transfer-title">📁 方法②：バックアップファイル（.json）で保存＆復元</div>
+      <div style="font-size:0.78rem;color:var(--text-dim);line-height:1.5;margin-bottom:9px;">
+        iCloud Drive や PC にファイルとして安全に保管・移行できます。
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-sm" onclick="downloadBackupFile()">⬇️ JSONファイル保存</button>
+        <button class="btn btn-sm" onclick="document.getElementById('backup-file-input').click()">⬆️ JSONから復元</button>
+      </div>
+      <input type="file" id="backup-file-input" accept=".json,application/json" style="display:none;" onchange="importFromBackupFile(event)">
+    </div>
+
+    <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span style="font-size:0.74rem;color:var(--text-muted);">同じ端末では操作ごとに自動保存されます</span>
+      <button class="btn btn-sm btn-rose" onclick="resetAllUserData()">🗑 学習記録リセット</button>
+    </div>
+  `;
+}
+
+async function copyTransferCode() {
+  try {
+    const code = await encodeTransferCode(buildExportPayload());
+    const ta = document.getElementById('transfer-code-input');
+    if (ta) ta.value = code;
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(code); copied = true; } catch {}
+    }
+    if (!copied && ta) {
+      ta.focus(); ta.select();
+      try { copied = document.execCommand('copy'); } catch {}
+    }
+    showToast(copied ? `📋 引継ぎコードをコピーしました！（${code.length}文字）` : '下にコードを表示しました。全選択してコピーしてね！');
+  } catch (err) {
+    alert('コード生成に失敗しました：' + err.message);
+  }
+}
+
+async function importFromTransferCode() {
+  const ta = document.getElementById('transfer-code-input');
+  if (!ta || !ta.value.trim()) {
+    alert('引継ぎコードを貼り付けてから押してね！');
+    return;
+  }
+  try {
+    const payload = await decodeTransferCode(ta.value);
+    validateAndImportPayload(payload);
+  } catch (err) {
+    alert('復元に失敗しました：' + err.message);
+  }
+}
+
+function downloadBackupFile() {
+  const payload = buildExportPayload();
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const now = new Date();
+  const ymd = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `chemcore-lab-backup-${ymd}.json`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  showToast('⬇️ バックアップJSONを保存しました！');
+}
+
+function importFromBackupFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const payload = JSON.parse(String(reader.result || ''));
+      validateAndImportPayload(payload);
+    } catch (err) {
+      alert('ファイルの読み込みに失敗しました：' + err.message);
+    } finally {
+      ev.target.value = '';
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function resetAllUserData() {
+  if (!confirm('この端末の学習記録（習得済・苦手・模試戦績・続き位置）をすべて初期化しますか？')) return;
+  if (!confirm('本当にリセットしますか？（事前にバックアップを取っておくのがおすすめです）')) return;
+  USER = { mastered: {}, weakCards: {}, drillDone: {}, examHistory: [], missTags: {} };
+  saveUserState();
+  localStorage.removeItem(SESSION_KEY);
+  stopExamTimer();
+  STATE.activeExam = null;
+  STATE.cardIdx = 0; STATE.drillIdx = 0; STATE.drillSelected = null;
+  render();
+  closeTransferModal();
+  showToast('🗑 学習記録をリセットしました');
 }
 
 // =========================================================
@@ -1888,6 +2472,7 @@ function startExam(examIndex) {
   STATE.examRemaining = (ex.time_limit_min || 30) * 60;
   STATE.examSubmitted = false;
   STATE.examRunning = true;
+  STATE.examRestoredNotice = false;
   startExamTimer();
   render();
 }
@@ -1898,6 +2483,7 @@ function startExamTimer() {
     if (!STATE.examRunning || STATE.examSubmitted) return;
     if (STATE.examRemaining > 0) {
       STATE.examRemaining--;
+      if (STATE.examRemaining % 5 === 0) saveSessionState();
       const el = document.getElementById('exam-timer-val');
       if (el) {
         el.textContent = formatSec(STATE.examRemaining);
@@ -1911,7 +2497,7 @@ function startExamTimer() {
 function stopExamTimer() {
   if (STATE.examTimerId) { clearInterval(STATE.examTimerId); STATE.examTimerId = null; }
 }
-function toggleExamPause() { STATE.examRunning = !STATE.examRunning; render(); }
+function toggleExamPause() { STATE.examRunning = !STATE.examRunning; if (STATE.examRunning) STATE.examRestoredNotice = false; render(); }
 function exitExam() {
   if (!STATE.examSubmitted && !confirm('模試を中断して一覧に戻りますか？')) return;
   stopExamTimer();
@@ -2175,6 +2761,11 @@ function renderExamTab() {
 
   return `
     ${scoreBanner}
+    ${(!sub && STATE.examRestoredNotice) ? `
+      <div class="resume-banner">
+        <span>📌 前回の解きかけ模試を復元しました（残り ${formatSec(STATE.examRemaining)}・一時停止中）</span>
+        <button class="btn btn-sm btn-emerald" onclick="toggleExamPause()">▶ 続きから再開</button>
+      </div>` : ''}
     ${!sub ? `
       <div class="exam-topbar">
         <div style="display:flex;align-items:center;gap:12px;">
@@ -2360,6 +2951,7 @@ function render() {
   } else if (STATE.tab === 'lab') {
     root.innerHTML = renderLabTab();
   }
+  saveSessionState();
 }
 
 if ('serviceWorker' in navigator) {
